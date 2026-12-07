@@ -1,0 +1,6 @@
+{
+  "name": "Ujian Matematika Seru Kelas X",
+  "description": "Aplikasi web ujian interaktif Matematika Kelas X (Akademik, Cambridge, dan Timur Tengah) dengan fitur anti-curang, maskot ekspresif, efek suara, dan sertifikat kelulusan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

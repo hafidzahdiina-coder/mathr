@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ujian Matematika Seru Kelas X — Akademik, Cambridge &amp; Timur Tengah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFFDF7;
+      --ink: #1E293B;
+      --muted: #64748B;
+      --yellow: #FDE047;
+      --yellow-dark: #CA8A04;
+      --sky: #E0F2FE;
+      --sky-strong: #38BDF8;
+      --pink: #FCE7F3;
+      --pink-strong: #F472B6;
+      --mint: #D1FAE5;
+      --mint-strong: #34D399;
+      --rose: #FFE4E6;
+      --rose-strong: #F43F5E;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display { font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid #FDE68A;
+      padding: 12px 20px;
+    }
+    .header-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hud { display: flex; align-items: center; gap: 10px; }
+    .badge-timer, .badge-warn {
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 2px solid;
+    }
+    .badge-timer { background: var(--sky); border-color: #7DD3FC; color: #075985; }
+    .badge-timer.danger { background: var(--rose); border-color: #FDA4AF; color: #BE123C; }
+    .badge-warn { background: #FEF3C7; border-color: #FCD34D; color: #78350F; font-size: 0.8rem; }
+
+    /* Buttons */
+    .btn {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      border: 2px solid transparent;
+      border-radius: 16px;
+      padding: 12px 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px) scale(1.015); }
+    .btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: #FACC15; border-bottom: 4px solid #CA8A04; color: #0F172A; }
+    .btn-sky { background: #38BDF8; border-bottom: 4px solid #0284C7; color: #0F172A; }
+    .btn-mint { background: #34D399; border-bottom: 4px solid #059669; color: #0F172A; }
+    .btn-rose { background: #F43F5E; border-bottom: 4px solid #BE123C; color: #FFFFFF; }
+    .btn-soft { background: #F1F5F9; border-color: #CBD5E1; color: #1E293B; }
+    .btn-icon { background: var(--pink); border-color: #F9A8D4; color: #9D174D; padding: 8px 12px; border-radius: 12px; }
+
+    /* Container & Cards */
+    main { max-width: 1020px; margin: 0 auto; padding: 24px 16px 48px; }
+    .card {
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+    }
+    .hero-card {
+      background: linear-gradient(135deg, #FEF9C3 0%, #E0F2FE 52%, #FCE7F3 100%);
+      border: 3px solid #FDE68A;
+      border-radius: 28px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1.25fr 0.9fr; gap: 22px; align-items: start; }
+    .exam-grid { display: grid; grid-template-columns: 1.8fr 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 820px) {
+      .hero-card, .grid-2, .exam-grid { grid-template-columns: 1fr; }
+      .badge-warn { display: none; }
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: 2px solid #BAE6FD;
+      background: #F0F9FF;
+      font-size: 1rem;
+      font-family: inherit;
+      font-weight: 600;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: #38BDF8; background: #FFFFFF; }
+
+    .preset-item {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .preset-item.active { background: #FEF9C3; border-color: #FACC15; transform: scale(1.01); }
+
+    /* Options */
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+      font-size: 1rem;
+      font-weight: 500;
+      user-select: none;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease;
+    }
+    .option-btn:hover { background: #FEFCE8; transform: translateY(-1px); }
+    .option-btn.selected { background: #E0F2FE; border-color: #38BDF8; font-weight: 700; }
+    .option-letter {
+      width: 36px; height: 36px;
+      border-radius: 11px;
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .option-btn.selected .option-letter { background: #0EA5E9; border-color: #0284C7; color: #FFFFFF; }
+
+    /* Nav grid */
+    .num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-height: 230px; overflow-y: auto; }
+    .num-btn {
+      height: 38px;
+      border-radius: 11px;
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .num-btn.current { background: #FDE047; border-color: #CA8A04; }
+    .num-btn.done { background: #D1FAE5; border-color: #34D399; color: #065F46; }
+
+    /* Math formatting */
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.88em; line-height: 1.05; }
+    .frac-num { border-bottom: 1.5px solid currentColor; padding: 0 4px 2px; }
+    .frac-den { padding: 2px 4px 0; }
+    .sqrt-wrap { display: inline-flex; align-items: center; margin: 0 2px; }
+    .sqrt-body { border-top: 1.5px solid currentColor; padding: 0 4px 0 2px; }
+
+    /* Mascot Animations */
+    @keyframes floatSlow { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes panicShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px) rotate(-3deg); } 75% { transform: translateX(6px) rotate(3deg); } }
+    @keyframes partyHop { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+    .mascot-box { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+    .mascot-ring { border-radius: 999px; border: 4px solid #FDE68A; background: #FEF3C7; padding: 8px; animation: floatSlow 3s ease-in-out infinite; }
+    .mascot-ring.panic { border-color: #FDA4AF; background: #FFE4E6; animation: panicShake 0.35s infinite; }
+    .mascot-ring.crying { border-color: #7DD3FC; background: #E0F2FE; }
+    .mascot-ring.party { border-color: #6EE7B7; background: #D1FAE5; animation: partyHop 0.8s infinite; }
+    .mascot-caption { background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 14px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600; max-width: 240px; }
+
+    /* Warning Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #FFFFFF;
+      border: 4px solid #FB7185;
+      border-radius: 28px;
+      padding: 28px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+    }
+    .certificate {
+      background: #FFFFFF;
+      border: 4px solid #FCD34D;
+      border-radius: 28px;
+      padding: 28px;
+      margin-top: 20px;
+    }
+    .certificate-inner {
+      border: 2px dashed #7DD3FC;
+      border-radius: 20px;
+      padding: 26px;
+      text-align: center;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);
+    }
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 45; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+
+  <header class="no-print">
+    <div class="header-inner">
+      <div class="brand">🧮 Ujian Matematika Seru Kelas X</div>
+      <div class="hud">
+        <div id="hud-timer" class="badge-timer mono hidden">30:00</div>
+        <div id="hud-warn" class="badge-warn mono hidden">Pelanggaran: 0/3</div>
+        <button id="btn-mute" class="btn btn-icon" type="button" title="Suara">🔊</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SCREEN: WELCOME -->
+    <section id="screen-welcome">
+      <div class="hero-card">
+        <div>
+          <div style="font-size:0.85rem;font-weight:700;color:#0369A1;margin-bottom:6px;">
+            PSAS Matematika Kelas 10 · Akademik · Cambridge · Timur Tengah
+          </div>
+          <h1 style="margin:0 0 10px;font-size:2rem;line-height:1.18;">
+            Ayo Taklukkan Ujian Matematika Tanpa Ngantuk!
+          </h1>
+          <p style="margin:0;color:#475569;max-width:600px;">
+            Target KKM-nya <strong style="color:#047857;">78</strong> ya! Kucing Mochi bakal nemenin kamu dari awal sampai dapet sertifikat kelulusan. Jangan lupa berdoa dulu!
+          </p>
+        </div>
+        <div id="welcome-mascot"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <label for="input-name" class="font-display" style="font-weight:700;display:block;margin-bottom:8px;">
+            1. Siapa Nama Kece Kamu?
+          </label>
+          <input id="input-name" type="text" placeholder="Contoh: Ahmad Al-Fatih / Zahra Cambridge" />
+          <div id="name-error" style="color:#E11D48;font-size:0.82rem;font-weight:700;margin-top:6px;"></div>
+
+          <div class="font-display" style="font-weight:700;margin:20px 0 10px;">
+            2. Pilih Tipe Soal Kelas 10
+          </div>
+          <div id="preset-list"></div>
+
+          <button id="btn-start" class="btn btn-primary" style="width:100%;font-size:1.1rem;margin-top:8px;" type="button">
+            🚀 Mulai Ujian (Gas Pol Layar Penuh!)
+          </button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card" style="background:#FFF1F2;border-color:#FECDD3;">
+            <h2 style="margin:0 0 10px;font-size:1.15rem;color:#9F1239;">🛡️ Aturan Main Anti-Nyontek</h2>
+            <ul style="margin:0;padding-left:18px;font-size:0.92rem;color:#334155;">
+              <li>Begitu mulai, layar otomatis masuk mode <strong>Fullscreen</strong>.</li>
+              <li>Dilarang pindah tab, buka aplikasi lain, klik kanan, atau tekan Ctrl+C / Ctrl+V / F12.</li>
+              <li>Batas maksimal pelanggaran cuma <strong>3 kali</strong>. Pelanggaran ke-4 langsung auto <strong>DISKUALIFIKASI! 🚓</strong></li>
+              <li>Kalau nilai &lt; 78, soal &amp; opsi A-E akan diacak ulang pas kamu mengulang!</li>
+            </ul>
+          </div>
+          <div class="card" style="background:#ECFDF5;border-color:#A7F3D0;">
+            <h2 style="margin:0 0 8px;font-size:1.15rem;color:#065F46;">📚 Bank Soal Lengkap 3 Kurikulum</h2>
+            <p style="margin:0;font-size:0.92rem;color:#334155;">
+              Seluruh <strong>75 soal</strong> dari dokumen PSAS Kelas X Akademik, Cambridge, dan Timur Tengah (beserta grafik SVG &amp; kunci resmi) sudah terintegrasi penuh di halaman tunggal ini!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN: EXAM -->
+    <section id="screen-exam" class="hidden">
+      <div class="exam-grid">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-bottom:12px;border-bottom:2px solid #F1F5F9;margin-bottom:16px;font-size:0.85rem;font-weight:700;color:#64748B;">
+            <div id="q-meta"></div>
+            <div id="q-type-label"></div>
+          </div>
+
+          <div id="q-prompt" style="font-size:1.12rem;font-weight:600;margin-bottom:16px;user-select:none;"></div>
+          <div id="q-graph" style="margin-bottom:16px;"></div>
+          <div id="q-hint" class="hidden" style="background:#FEF3C7;border:2px solid #FCD34D;border-radius:14px;padding:10px 14px;font-size:0.85rem;font-weight:700;color:#78350F;margin-bottom:12px;"></div>
+          <div id="q-options"></div>
+
+          <div style="display:flex;justify-content:space-between;gap:12px;margin-top:20px;padding-top:16px;border-top:2px solid #F1F5F9;">
+            <button id="btn-prev" class="btn btn-soft" type="button">⬅️ Sebelumnya</button>
+            <button id="btn-next" class="btn btn-sky" type="button">Lanjut ➡️</button>
+            <button id="btn-finish-inline" class="btn btn-mint hidden" type="button">✅ Kumpulkan Ujian!</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card" style="background:#FFFBEB;border-color:#FDE68A;">
+            <div id="exam-mascot"></div>
+            <div id="exam-student-info" style="font-size:0.8rem;font-weight:600;color:#475569;text-align:center;margin-top:10px;"></div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;color:#475569;margin-bottom:10px;">
+              <span>Peta Nomor Soal</span>
+              <span id="q-progress" class="mono">0/15</span>
+            </div>
+            <div id="q-nav-grid" class="num-grid"></div>
+            <button id="btn-finish-side" class="btn btn-mint" style="width:100%;margin-top:14px;" type="button">
+              Selesai &amp; Hitung Nilai
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN: RESULT -->
+    <section id="screen-result" class="hidden"></section>
+
+    <!-- SCREEN: DISQUALIFIED -->
+    <section id="screen-disqualified" class="hidden"></section>
+  </main>
+
+  <!-- ANTI-CHEAT POP-UP MODAL -->
+  <div id="modal-warning" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="modal-mascot"></div>
+      <div id="modal-count" class="mono" style="font-size:0.82rem;font-weight:700;color:#E11D48;margin-top:12px;"></div>
+      <h2 style="margin:8px 0;font-size:1.55rem;color:#881337;">
+        HEH MAU KE MANA?! JANGAN NYONTEK YA! Balik ke layar penuh sekarang atau kucing ini menangis! 😿
+      </h2>
+      <p id="modal-reason" style="font-size:0.92rem;color:#475569;margin:0 0 18px;"></p>
+      <button id="btn-return-fs" class="btn btn-rose" style="width:100%;font-size:1rem;" type="button">
+        Ampun! Balik ke Layar Penuh Sekarang!
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BANK SOAL LENGKAP DARI KETIGA PDF (75 SOAL: AKADEMIK, CAMBRIDGE, TIMUR TENGAH)
+    // =========================================================================
+    const PRESETS = [
+      { id: 'gabungan_15', title: 'Paket Komplit 15 Soal Pilihan', sub: 'Gabungan terbaik Akademik, Cambridge & Timur Tengah (PG & PG Kompleks)', badge: '15 Soal · 30m', featuredOnly: true },
+      { id: 'akademik_15', title: 'Kelas 10 Akademik (15 Soal)', sub: '9 Pilihan Ganda + 6 PG Kompleks dari PSAS X Akademik', badge: '15 Soal · 30m', track: 'akademik', nums: [1,2,3,4,5,6,7,8,9,10,11,12,13,16,17] },
+      { id: 'cambridge_15', title: 'Kelas 10 Cambridge (15 Soal)', sub: '9 Pilihan Ganda + 6 PG Kompleks dari PSAS X Cambridge', badge: '15 Soal · 30m', track: 'cambridge', nums: [1,2,3,4,5,6,7,8,9,10,11,13,14,16,17] },
+      { id: 'timur_tengah_15', title: 'Kelas 10 Timur Tengah (15 Soal)', sub: '8 Pilihan Ganda + 7 PG Kompleks dari PSAS X Tahfizh-Middle East', badge: '15 Soal · 30m', track: 'timur_tengah', nums: [1,2,3,4,5,6,7,8,10,11,12,13,15,16,17] },
+      { id: 'semua_pdf', title: 'Mode Maraton Semua Soal PDF', sub: 'Seluruh 75 soal (PG, PG Kompleks & Benar/Salah) dari 3 PDF', badge: '75 Soal · 90m', all: true }
+    ];
+
+    const TRACK_NAMES = { akademik: 'Kelas X Akademik', cambridge: 'Kelas X Cambridge', timur_tengah: 'Kelas X Timur Tengah' };
+
+    const ALL_QUESTIONS = [
+      // --- AKADEMIK 1-25 ---
+      { uid:'ak-1', track:'akademik', num:1, type:'pg', sel:1, topic:'Eksponen', feat:true, prompt:'Bentuk sederhana dari \\frac{(2x^{3})^{3}}{4x^{5}} adalah … .', opts:[['A','2x^{14}'],['B','\\frac{x^{4}}{2}'],['C','2x^{4}'],['D','8x^{4}'],['E','\\frac{x^{4}}{4}']], ans:['C'] },
+      { uid:'ak-2', track:'akademik', num:2, type:'pg', sel:1, topic:'Bentuk Akar', feat:true, prompt:'Bentuk rasional dari \\frac{6}{4 - \\sqrt{10}} adalah … .', opts:[['A','4 - \\sqrt{10}'],['B','6 + 2\\sqrt{10}'],['C','24 + 6\\sqrt{10}'],['D','6 - 2\\sqrt{10}'],['E','4 + \\sqrt{10}']], ans:['E'] },
+      { uid:'ak-3', track:'akademik', num:3, type:'pg', sel:1, topic:'Logaritma', prompt:'Nilai dari ^{2}\\log 6 + (^{2}\\log 24 - ^{2}\\log 9) + ^{2}\\log 4 adalah … .', opts:[['A','6'],['B','4'],['C','8'],['D','16'],['E','64']], ans:['A'] },
+      { uid:'ak-4', track:'akademik', num:4, type:'pg', sel:1, topic:'Notasi Ilmiah', prompt:'Which of the following is 0.00072 written in standard form?', opts:[['A','7.2 \\times 10^{-3}'],['B','72 \\times 10^{-5}'],['C','7.2 \\times 10^{4}'],['D','7.2 \\times 10^{-4}'],['E','0.72 \\times 10^{-3}']], ans:['D'] },
+      { uid:'ak-5', track:'akademik', num:5, type:'pg', sel:1, topic:'Notasi Ilmiah', prompt:'Kecepatan cahaya sekitar 3 \\times 10^{8} m/s. Cahaya Matahari membutuhkan waktu 760 detik ke Mars. Jarak Mars–Matahari dalam notasi ilmiah adalah … . m.', opts:[['A','2,28 \\times 10^{10}'],['B','2,28 \\times 10^{11}'],['C','22,8 \\times 10^{10}'],['D','2,28 \\times 10^{12}'],['E','0,228 \\times 10^{12}']], ans:['B'] },
+      { uid:'ak-6', track:'akademik', num:6, type:'pg', sel:1, topic:'Eksponen Pecahan', prompt:'The value of 125^{\\frac{2}{3}} is … .', opts:[['A','5'],['B','15'],['C','25'],['D','50'],['E','75']], ans:['C'] },
+      { uid:'ak-7', track:'akademik', num:7, type:'pg', sel:1, topic:'Persamaan Garis', feat:true, graph:'line_ak7', prompt:'Perhatikan grafik garis pada Gambar 1! Persamaan garis tersebut adalah … .', opts:[['A','3x - 2y = 12'],['B','2x + 3y = 12'],['C','2x - 3y = 12'],['D','3x + 2y = 12'],['E','2x - 3y = -12']], ans:['C'] },
+      { uid:'ak-8', track:'akademik', num:8, type:'pg', sel:1, topic:'Pertidaksamaan Linear', graph:'ineq_ak8', prompt:'Perhatikan grafik daerah penyelesaian pada Gambar 2! Pertidaksamaan yang menyatakan daerah tersebut adalah … .', opts:[['A','x + 3y > 6'],['B','x + 3y \\ge 6'],['C','x + 3y \\le 6'],['D','x + 3y < 6'],['E','3x + y > 6']], ans:['A'] },
+      { uid:'ak-9', track:'akademik', num:9, type:'pg', sel:1, topic:'SPtLDV', feat:true, graph:'system_ak9', prompt:'Perhatikan Gambar 3! Sistem pertidaksamaan yang sesuai dengan daerah yang diarsir adalah … .', opts:[['A','x \\ge 0; y \\ge 0; x + 2y \\le 9; 3x + y \\le 8'],['B','x \\ge 0; y \\ge 0; 3x + y \\ge 9; x + 2y \\ge 8'],['C','x \\ge 0; y \\ge 0; 3x + y \\le 9; x + 2y \\ge 8'],['D','x \\ge 0; y \\ge 0; 3x + y \\le 9; x + 2y \\le 8'],['E','x \\ge 0; y \\ge 0; 3x + y \\ge 9; x + 2y \\le 8']], ans:['D'] },
+      { uid:'ak-10', track:'akademik', num:10, type:'pg_kompleks', sel:3, topic:'Eksponen (PG Kompleks)', prompt:'Manakah bentuk berikut yang nilainya sama dengan 2^{8}? (Pilih TIGA jawaban)', opts:[['A','2^{4} \\times 2^{3}'],['B','(2^{4})^{2}'],['C','2^{4} + 2^{4}'],['D','16^{2}'],['E','\\frac{2^{12}}{2^{4}}']], ans:['B','D','E'] },
+      { uid:'ak-11', track:'akademik', num:11, type:'pg_kompleks', sel:3, topic:'Bentuk Akar (PG Kompleks)', prompt:'Pilihlah TIGA pernyataan yang benar!', opts:[['A','\\frac{1}{\\sqrt{3}} = \\sqrt{3}'],['B','\\sqrt{12} + \\sqrt{48} = 6\\sqrt{3}'],['C','\\sqrt{3} \\times \\sqrt{12} = 6'],['D','(\\sqrt{7} + 1)(\\sqrt{7} - 1) = 6'],['E','\\sqrt{72} - \\sqrt{32} = \\sqrt{40}']], ans:['B','C','D'] },
+      { uid:'ak-12', track:'akademik', num:12, type:'pg_kompleks', sel:3, topic:'Logaritma (PG Kompleks)', prompt:'Which THREE expressions evaluate to 3?', opts:[['A','^{2}\\log 8'],['B','^{3}\\log 81'],['C','^{10}\\log 100'],['D','^{4}\\log 64'],['E','^{5}\\log 125']], ans:['A','D','E'] },
+      { uid:'ak-13', track:'akademik', num:13, type:'pg_kompleks', sel:3, topic:'Sifat Logaritma (PG Kompleks)', prompt:'Diketahui ^{2}\\log 3 = a dan ^{2}\\log 7 = b. Manakah TIGA pernyataan yang benar?', opts:[['A','^{2}\\log 63 = a + 2b'],['B','^{2}\\log 21 = a + b'],['C','^{2}\\log 27 = 3a'],['D','^{2}\\log(\\frac{3}{7}) = \\frac{a}{b}'],['E','^{2}\\log 147 = a + 2b']], ans:['B','C','E'] },
+      { uid:'ak-14', track:'akademik', num:14, type:'pg_kompleks', sel:3, topic:'Notasi Ilmiah (PG Kompleks)', prompt:'Which THREE of the following are equal to (5 \\times 10^{4}) \\times (3 \\times 10^{-2})?', opts:[['A','15 \\times 10^{2}'],['B','1.5 \\times 10^{2}'],['C','1.5 \\times 10^{3}'],['D','0.15 \\times 10^{3}'],['E','1,500']], ans:['A','C','E'] },
+      { uid:'ak-15', track:'akademik', num:15, type:'pg_kompleks', sel:3, topic:'Eksponen Negatif (PG Kompleks)', prompt:'Manakah TIGA bentuk berikut yang bernilai \\frac{1}{16}?', opts:[['A','2^{-4}'],['B','(-2)^{4}'],['C','4^{-1}'],['D','8^{-\\frac{4}{3}}'],['E','(\\frac{1}{2})^{4}']], ans:['A','D','E'] },
+      { uid:'ak-16', track:'akademik', num:16, type:'pg_kompleks', sel:3, topic:'Daerah SPtLDV (PG Kompleks)', feat:true, graph:'system_ak16', prompt:'Daerah diarsir Gambar 4 memenuhi x \\ge 0, y \\ge 0, x + y \\le 8, dan 2x + y \\le 12. Pilih TIGA pernyataan benar!', opts:[['A','Titik (3, 4) termasuk dalam daerah penyelesaian.'],['B','Titik (6, 2) termasuk dalam daerah penyelesaian.'],['C','Kedua garis batas berpotongan di titik (4, 4).'],['D','Titik (0, 9) termasuk dalam daerah penyelesaian.'],['E','Titik (2, 6) termasuk dalam daerah penyelesaian.']], ans:['A','C','E'] },
+      { uid:'ak-17', track:'akademik', num:17, type:'pg_kompleks', sel:3, topic:'Garis Bilangan (PG Kompleks)', graph:'numline_ak17', prompt:'Perhatikan Gambar 5! Pilih TIGA pernyataan yang benar mengenai pertidaksamaan majemuk tersebut!', opts:[['A','Pertidaksamaan yang sesuai adalah -1 \\le x < 5'],['B','Pertidaksamaan yang sesuai adalah -1 < x \\le 5'],['C','-1 termasuk dalam daerah penyelesaian.'],['D','5 termasuk dalam daerah penyelesaian.'],['E','Bilangan bulat terkecil yang memenuhi adalah 0.']], ans:['B','D','E'] },
+      { uid:'ak-18', track:'akademik', num:18, type:'bs', sel:1, topic:'Benar/Salah', prompt:'Nilai dari ^{2}\\log 20 - ^{2}\\log 5 adalah 4.', opts:[['A','Benar'],['B','Salah']], ans:['B'] },
+      { uid:'ak-19', track:'akademik', num:19, type:'bs', sel:1, topic:'Benar/Salah', prompt:'Kebun persegi panjang dengan panjang (4 + \\sqrt{7}) m dan lebar (4 - \\sqrt{7}) m memiliki luas 9 m^{2}.', opts:[['A','Benar'],['B','Salah']], ans:['A'] },
+      { uid:'ak-20', track:'akademik', num:20, type:'bs', sel:1, topic:'Benar/Salah', prompt:'Penyelesaian persamaan 4^{x} = \\frac{1}{32} adalah x = -\\frac{2}{5}.', opts:[['A','Benar'],['B','Salah']], ans:['B'] },
+      { uid:'ak-21', track:'akademik', num:21, type:'bs', sel:1, topic:'Benar/Salah', prompt:'Hasil dari (8 \\times 10^{6}) \\div (2 \\times 10^{-2}) dalam notasi ilmiah adalah 4 \\times 10^{8}.', opts:[['A','Benar'],['B','Salah']], ans:['A'] },
+      { uid:'ak-22', track:'akademik', num:22, type:'bs', sel:1, topic:'Benar/Salah', prompt:'Nilai x yang memenuhi ^{x}\\log 49 = 2 adalah x = 7 atau x = -7.', opts:[['A','Benar'],['B','Salah']], ans:['B'] },
+      { uid:'ak-23', track:'akademik', num:23, type:'bs', sel:1, topic:'True/False', prompt:'The value of logarithm ^{2}\\log 4 + ^{2}\\log 6 is ^{2}\\log 10.', opts:[['A','True'],['B','False']], ans:['B'] },
+      { uid:'ak-24', track:'akademik', num:24, type:'bs', sel:1, topic:'Program Linear', graph:'system_ak24', prompt:'Model toko roti 2x + y \\le 18 dan x + 2y \\le 12 (Gambar 6). Titik (8, 2) merupakan salah satu titik pojok daerah penyelesaian.', opts:[['A','Benar'],['B','Salah']], ans:['A'] },
+      { uid:'ak-25', track:'akademik', num:25, type:'bs', sel:1, topic:'Program Linear', graph:'system_ak24', prompt:'Berdasarkan Gambar 6, toko roti dapat membuat 9 roti manis dan 1 roti tawar tanpa melanggar kendala bahan.', opts:[['A','Benar'],['B','Salah']], ans:['B'] },
+
+      // --- CAMBRIDGE 1-25 ---
+      { uid:'cam-1', track:'cambridge', num:1, type:'pg', sel:1, topic:'Indices (Cambridge)', feat:true, prompt:'Simplify \\frac{(2x^{3})^{4}}{8x^{5}}.', opts:[['A','\\frac{x^{7}}{4}'],['B','8x^{7}'],['C','2x^{7}'],['D','2x^{17}'],['E','x^{10}']], ans:['C'] },
+      { uid:'cam-2', track:'cambridge', num:2, type:'pg', sel:1, topic:'Indices (Cambridge)', feat:true, prompt:'Find the value of \\frac{3^{n+2} - 3^{n}}{3^{n}}.', opts:[['A','6'],['B','8'],['C','9'],['D','24'],['E','32']], ans:['B'] },
+      { uid:'cam-3', track:'cambridge', num:3, type:'pg', sel:1, topic:'Eksponen Pecahan', prompt:'Nilai dari 27^{\\frac{2}{3}} adalah … .', opts:[['A','6'],['B','9'],['C','18'],['D','81'],['E','72']], ans:['B'] },
+      { uid:'cam-4', track:'cambridge', num:4, type:'pg', sel:1, topic:'Exponential Equations', feat:true, prompt:'Solve 4^{x} = \\frac{1}{32}.', opts:[['A','x = -\\frac{5}{2}'],['B','x = -\\frac{2}{5}'],['C','x = \\frac{5}{2}'],['D','x = -5'],['E','All answers are incorrect']], ans:['A'] },
+      { uid:'cam-5', track:'cambridge', num:5, type:'pg', sel:1, topic:'Surds', prompt:'Simplify \\sqrt{75} + \\sqrt{48} - \\sqrt{27}.', opts:[['A','\\sqrt{96}'],['B','6\\sqrt{3}'],['C','7\\sqrt{3}'],['D','12\\sqrt{3}'],['E','10']], ans:['B'] },
+      { uid:'cam-6', track:'cambridge', num:6, type:'pg', sel:1, topic:'Rasionalisasi Akar', prompt:'Bentuk rasional dari \\frac{6}{3 - \\sqrt{3}} adalah … .', opts:[['A','3 + \\sqrt{3}'],['B','3 - \\sqrt{3}'],['C','6 + 2\\sqrt{3}'],['D','9 + 3\\sqrt{3}'],['E','9 - 3\\sqrt{3}']], ans:['A'] },
+      { uid:'cam-7', track:'cambridge', num:7, type:'pg', sel:1, topic:'Standard Form', prompt:'Which of the following is 0.00045 written in standard form?', opts:[['A','4.5 \\times 10^{-3}'],['B','4.5 \\times 10^{-4}'],['C','45 \\times 10^{-5}'],['D','4.5 \\times 10^{4}'],['E','4.5 \\times 10^{3}']], ans:['B'] },
+      { uid:'cam-8', track:'cambridge', num:8, type:'pg', sel:1, topic:'Logarithms', prompt:'Find the value of ^{2}\\log 6 + (^{2}\\log 12 - ^{2}\\log 9) + ^{2}\\log 4.', opts:[['A','3'],['B','5'],['C','8'],['D','32'],['E','64']], ans:['B'] },
+      { uid:'cam-9', track:'cambridge', num:9, type:'pg', sel:1, topic:'Number Line', feat:true, graph:'numline_cam9', prompt:'Figure 1 shows four number lines. Which number line represents the inequality -3 \\le x < 2?', opts:[['A','Number line A'],['B','Number line B'],['C','Number line C'],['D','Number line D'],['E','All answers are incorrect']], ans:['A'] },
+      { uid:'cam-10', track:'cambridge', num:10, type:'pg_kompleks', sel:2, topic:'Indices (PG Kompleks)', prompt:'Which TWO expressions are equal to 2^{6}?', opts:[['A','(2^{2})^{3}'],['B','2^{3} \\times 2^{2}'],['C','\\frac{2^{9}}{2^{3}}'],['D','2^{3} + 2^{3}'],['E','4^{4}']], ans:['A','C'] },
+      { uid:'cam-11', track:'cambridge', num:11, type:'pg_kompleks', sel:3, topic:'Indices & Roots (PG Kompleks)', prompt:'Choose THREE statements that are true!', opts:[['A','2^{4} \\times 2^{3} = 2^{7}'],['B','(2^{3})^{2} = 2^{5}'],['C','9^{\\frac{1}{2}} = 3'],['D','8^{\\frac{2}{3}} = 4'],['E','3^{-2} = -9']], ans:['A','C','D'] },
+      { uid:'cam-12', track:'cambridge', num:12, type:'pg_kompleks', sel:2, topic:'Surds (PG Kompleks)', prompt:'Choose TWO correct statements!', opts:[['A','\\sqrt{18} = 3\\sqrt{2}'],['B','\\sqrt{3} + \\sqrt{3} = \\sqrt{6}'],['C','(\\sqrt{5} + 1)(\\sqrt{5} - 1) = 4'],['D','\\frac{1}{\\sqrt{2}} = \\sqrt{2}'],['E','\\sqrt{2} \\times \\sqrt{8} = \\sqrt{10}']], ans:['A','C'] },
+      { uid:'cam-13', track:'cambridge', num:13, type:'pg_kompleks', sel:2, topic:'Logarithms (PG Kompleks)', prompt:'Which TWO expressions evaluate to 4?', opts:[['A','^{2}\\log 16'],['B','^{3}\\log 27'],['C','^{5}\\log 625'],['D','^{4}\\log 64'],['E','^{10}\\log 1000']], ans:['A','C'] },
+      { uid:'cam-14', track:'cambridge', num:14, type:'pg_kompleks', sel:2, topic:'Standard Form (PG Kompleks)', prompt:'Which TWO numbers are written correctly in standard form?', opts:[['A','3.2 \\times 10^{5}'],['B','0.7 \\times 10^{-3}'],['C','12.5 \\times 10^{2}'],['D','9.99 \\times 10^{-1}'],['E','10 \\times 10^{7}']], ans:['A','D'] },
+      { uid:'cam-15', track:'cambridge', num:15, type:'pg_kompleks', sel:3, topic:'Eksponen (PG Kompleks)', prompt:'Diketahui x > 0, y > 0, a > 0, a \\ne 1. Pilih sesuai kunci rubrik Cambridge no. 15 (A, B, E).', opts:[['A','3^{x} = 9'],['B','7^{x-1} = 7'],['C','4^{x} = 8'],['D','5^{x-1} = 1'],['E','2^{3x} = 32']], ans:['A','B','E'] },
+      { uid:'cam-16', track:'cambridge', num:16, type:'pg_kompleks', sel:3, topic:'Inequalities (PG Kompleks)', prompt:'Choose THREE integers that satisfy -3 \\le 2x + 1 < 7!', opts:[['A','-3'],['B','-2'],['C','0'],['D','2'],['E','3']], ans:['B','C','D'] },
+      { uid:'cam-17', track:'cambridge', num:17, type:'pg_kompleks', sel:3, topic:'Number Line (PG Kompleks)', feat:true, graph:'numline_cam17', prompt:'Figure 2 shows a number line. Choose THREE true statements!', opts:[['A','The number line shows -1 < x \\le 3.'],['B','The number line shows x > -1 and x \\le 3.'],['C','The number line shows -1 \\le x < 3.'],['D','The smallest integer represented is 0.'],['E','There are 5 integers represented.']], ans:['A','B','D'] },
+      { uid:'cam-18', track:'cambridge', num:18, type:'bs', sel:1, topic:'True/False', prompt:'The value of x^{0} is 1.', opts:[['A','True'],['B','False']], ans:['A'] },
+      { uid:'cam-19', track:'cambridge', num:19, type:'bs', sel:1, topic:'True/False', prompt:'The solution of 2^{x+1} = 16 is x = 4.', opts:[['A','True'],['B','False']], ans:['B'] },
+      { uid:'cam-20', track:'cambridge', num:20, type:'bs', sel:1, topic:'True/False', prompt:'The value of ^{5}\\log 50 - ^{5}\\log 2 is 2.', opts:[['A','True'],['B','False']], ans:['A'] },
+      { uid:'cam-21', track:'cambridge', num:21, type:'bs', sel:1, topic:'True/False', prompt:'A garden with length (3 + \\sqrt{5}) m and width (3 - \\sqrt{5}) m has area 4 m^{2}.', opts:[['A','True'],['B','False']], ans:['A'] },
+      { uid:'cam-22', track:'cambridge', num:22, type:'bs', sel:1, topic:'True/False', prompt:'The expression 8^{x} = \\frac{1}{16} gives x = -\\frac{4}{3}.', opts:[['A','True'],['B','False']], ans:['A'] },
+      { uid:'cam-23', track:'cambridge', num:23, type:'bs', sel:1, topic:'Benar/Salah', prompt:'2 tiket dewasa + 1 anak = Rp70.000; 1 dewasa + 2 anak = Rp50.000. Harga 3 tiket dewasa + 2 tiket anak adalah Rp120.000.', opts:[['A','Benar'],['B','Salah']], ans:['B'] },
+      { uid:'cam-24', track:'cambridge', num:24, type:'bs', sel:1, topic:'True/False', prompt:'Given x = 3^{2} \\times 3^{-1} and y = \\sqrt{50} - \\sqrt{18}, the value of x is 3.', opts:[['A','True'],['B','False']], ans:['A'] },
+      { uid:'cam-25', track:'cambridge', num:25, type:'bs', sel:1, topic:'True/False', graph:'numline_cam25', prompt:'The number line in Figure 1 illustrates the inequality -2 < x < 5.', opts:[['A','True'],['B','False']], ans:['B'] },
+
+      // --- TIMUR TENGAH 1-25 ---
+      { uid:'me-1', track:'timur_tengah', num:1, type:'pg', sel:1, topic:'Eksponen', prompt:'Bentuk sederhana dari \\frac{(2x^{3})^{3}}{4x^{5}} adalah … .', opts:[['A','2x^{14}'],['B','\\frac{x^{4}}{2}'],['C','2x^{4}'],['D','8x^{4}'],['E','\\frac{x^{4}}{4}']], ans:['C'] },
+      { uid:'me-2', track:'timur_tengah', num:2, type:'pg', sel:1, topic:'Bentuk Akar', prompt:'Bentuk rasional dari \\frac{6}{4 - \\sqrt{10}} adalah … .', opts:[['A','4 - \\sqrt{10}'],['B','6 + 2\\sqrt{10}'],['C','24 + 6\\sqrt{10}'],['D','6 - 2\\sqrt{10}'],['E','4 + \\sqrt{10}']], ans:['E'] },
+      { uid:'me-3', track:'timur_tengah', num:3, type:'pg', sel:1, topic:'Logaritma', feat:true, prompt:'Nilai dari ^{2}\\log 6 + (^{2}\\log 24 - ^{2}\\log 9) + ^{2}\\log 4 adalah … .', opts:[['A','6'],['B','4'],['C','8'],['D','16'],['E','64']], ans:['A'] },
+      { uid:'me-4', track:'timur_tengah', num:4, type:'pg', sel:1, topic:'Notasi Ilmiah', prompt:'Which of the following is 0.00072 written in standard form?', opts:[['A','7.2 \\times 10^{-3}'],['B','72 \\times 10^{-5}'],['C','7.2 \\times 10^{4}'],['D','7.2 \\times 10^{-4}'],['E','0.72 \\times 10^{-3}']], ans:['D'] },
+      { uid:'me-5', track:'timur_tengah', num:5, type:'pg', sel:1, topic:'Notasi Ilmiah', feat:true, prompt:'Kecepatan cahaya 3 \\times 10^{8} m/s membutuhkan 760 detik ke Mars. Jarak Mars–Matahari dalam notasi ilmiah adalah … . m.', opts:[['A','2,28 \\times 10^{10}'],['B','2,28 \\times 10^{11}'],['C','22,8 \\times 10^{10}'],['D','2,28 \\times 10^{12}'],['E','0,228 \\times 10^{12}']], ans:['B'] },
+      { uid:'me-6', track:'timur_tengah', num:6, type:'pg', sel:1, topic:'Eksponen Pecahan', prompt:'The value of 125^{\\frac{2}{3}} is … .', opts:[['A','5'],['B','15'],['C','25'],['D','50'],['E','75']], ans:['C'] },
+      { uid:'me-7', track:'timur_tengah', num:7, type:'pg', sel:1, topic:'Persamaan Garis', graph:'line_ak7', prompt:'Perhatikan grafik garis pada Gambar 1! Persamaan garis tersebut adalah … .', opts:[['A','3x - 2y = 12'],['B','2x + 3y = 12'],['C','2x - 3y = 12'],['D','3x + 2y = 12'],['E','2x - 3y = -12']], ans:['C'] },
+      { uid:'me-8', track:'timur_tengah', num:8, type:'pg', sel:1, topic:'Pertidaksamaan Linear', feat:true, graph:'ineq_ak8', prompt:'Perhatikan grafik daerah penyelesaian pada Gambar 2! Pertidaksamaan yang sesuai adalah … .', opts:[['A','x + 3y > 6'],['B','x + 3y \\ge 6'],['C','x + 3y \\le 6'],['D','x + 3y < 6'],['E','3x + y > 6']], ans:['A'] },
+      { uid:'me-9', track:'timur_tengah', num:9, type:'pg', sel:1, topic:'Garis Bilangan', graph:'numline_me9', prompt:'Grafik penyelesaian pertidaksamaan majemuk -3 \\le x \\le 2 pada garis bilangan adalah … .', opts:[['A','Grafik A'],['B','Grafik B'],['C','Grafik C'],['D','Grafik D'],['E','Grafik E']], ans:['D'] },
+      { uid:'me-10', track:'timur_tengah', num:10, type:'pg_kompleks', sel:3, topic:'Eksponen (PG Kompleks)', prompt:'Manakah bentuk berikut yang nilainya sama dengan 2^{8}? (Pilih TIGA jawaban)', opts:[['A','2^{4} \\times 2^{3}'],['B','(2^{4})^{2}'],['C','2^{4} + 2^{4}'],['D','16^{2}'],['E','\\frac{2^{12}}{2^{4}}']], ans:['B','D','E'] },
+      { uid:'me-11', track:'timur_tengah', num:11, type:'pg_kompleks', sel:3, topic:'Bentuk Akar (PG Kompleks)', feat:true, prompt:'Pilihlah tiga pernyataan yang benar!', opts:[['A','\\frac{1}{\\sqrt{3}} = \\sqrt{3}'],['B','\\sqrt{12} + \\sqrt{48} = 6\\sqrt{3}'],['C','\\sqrt{3} \\times \\sqrt{12} = 6'],['D','(\\sqrt{7} + 1)(\\sqrt{7} - 1) = 6'],['E','\\sqrt{72} - \\sqrt{32} = \\sqrt{40}']], ans:['B','C','D'] },
+      { uid:'me-12', track:'timur_tengah', num:12, type:'pg_kompleks', sel:3, topic:'Logaritma (PG Kompleks)', prompt:'Which THREE expressions evaluate to 3?', opts:[['A','^{2}\\log 8'],['B','^{3}\\log 81'],['C','^{10}\\log 100'],['D','^{4}\\log 64'],['E','^{5}\\log 125']], ans:['A','D','E'] },
+      { uid:'me-13', track:'timur_tengah', num:13, type:'pg_kompleks', sel:3, topic:'Sifat Logaritma (PG Kompleks)', prompt:'Diketahui ^{2}\\log 3 = a dan ^{2}\\log 7 = b. Manakah tiga pernyataan yang benar?', opts:[['A','^{2}\\log 63 = a + 2b'],['B','^{2}\\log 21 = a + b'],['C','^{2}\\log 27 = 3a'],['D','^{2}\\log(\\frac{3}{7}) = \\frac{a}{b}'],['E','^{2}\\log 147 = a + 2b']], ans:['B','C','E'] },
+      { uid:'me-14', track:'timur_tengah', num:14, type:'pg_kompleks', sel:3, topic:'Notasi Ilmiah (PG Kompleks)', prompt:'Which THREE of the following are equal to (5 \\times 10^{4}) \\times (3 \\times 10^{-2})?', opts:[['A','15 \\times 10^{2}'],['B','1.5 \\times 10^{2}'],['C','1.5 \\times 10^{3}'],['D','0.15 \\times 10^{3}'],['E','1,500']], ans:['A','C','E'] },
+      { uid:'me-15', track:'timur_tengah', num:15, type:'pg_kompleks', sel:3, topic:'Eksponen Negatif (PG Kompleks)', prompt:'Manakah tiga bentuk berikut yang bernilai \\frac{1}{16}?', opts:[['A','2^{-4}'],['B','(-2)^{4}'],['C','4^{-1}'],['D','8^{-\\frac{4}{3}}'],['E','(\\frac{1}{2})^{4}']], ans:['A','D','E'] },
+      { uid:'me-16', track:'timur_tengah', num:16, type:'pg_kompleks', sel:3, topic:'Sistem Pertidaksamaan (PG Kompleks)', feat:true, prompt:'Diketahui 2x - 1 \\ge 3 dan x + 2 < 7 dengan x bilangan real. Manakah tiga nilai x yang memenuhi?', opts:[['A','x = 1'],['B','x = 2'],['C','x = 3'],['D','x = 4'],['E','x = 5']], ans:['B','C','D'] },
+      { uid:'me-17', track:'timur_tengah', num:17, type:'pg_kompleks', sel:3, topic:'Garis Bilangan (PG Kompleks)', graph:'numline_ak17', prompt:'Perhatikan Gambar 3! Pilih tiga pernyataan yang benar mengenai pertidaksamaan majemuk tersebut!', opts:[['A','Pertidaksamaan yang sesuai adalah -1 \\le x < 5'],['B','Pertidaksamaan yang sesuai adalah -1 < x \\le 5'],['C','-1 termasuk dalam daerah penyelesaian.'],['D','5 termasuk dalam daerah penyelesaian.'],['E','Bilangan bulat terkecil yang memenuhi adalah 0.']], ans:['B','D','E'] },
+      { uid:'me-18', track:'timur_tengah', num:18, type:'bs', sel:1, topic:'Benar/Salah', prompt:'Nilai dari ^{2}\\log 20 - ^{2}\\log 5 adalah 4.', opts:[['A','Benar'],['B','Salah']], ans:['B'] },
+      { uid:'me-19', track:'timur_tengah', num:19, type:'bs', sel:1, topic:'Benar/Salah', prompt:'Kebun persegi panjang panjang (4 + \\sqrt{7}) m dan lebar (4 - \\sqrt{7}) m luasnya 9 m^{2}.', opts:[['A','Benar'],['B','Salah']], ans:['A'] },
+      { uid:'me-20', track:'timur_tengah', num:20, type:'bs', sel:1, topic:'Benar/Salah', prompt:'Penyelesaian 4^{x} = \\frac{1}{32} adalah x = -\\frac{2}{5}.', opts:[['A','Benar'],['B','Salah']], ans:['B'] },
+      { uid:'me-21', track:'timur_tengah', num:21, type:'bs', sel:1, topic:'Benar/Salah', prompt:'Hasil (8 \\times 10^{6}) \\div (2 \\times 10^{-2}) adalah 4 \\times 10^{8}.', opts:[['A','Benar'],['B','Salah']], ans:['A'] },
+      { uid:'me-22', track:'timur_tengah', num:22, type:'bs', sel:1, topic:'Benar/Salah', prompt:'Nilai x yang memenuhi ^{x}\\log 49 = 2 adalah x = 7 atau x = -7.', opts:[['A','Benar'],['B','Salah']], ans:['B'] },
+      { uid:'me-23', track:'timur_tengah', num:23, type:'bs', sel:1, topic:'True/False', prompt:'The value of logarithm ^{2}\\log 4 + ^{2}\\log 6 is ^{2}\\log 10.', opts:[['A','True'],['B','False']], ans:['B'] },
+      { uid:'me-24', track:'timur_tengah', num:24, type:'bs', sel:1, topic:'Garis Bilangan Oven', graph:'numline_me24', prompt:'Lama pemanggangan roti t menit memenuhi t \\ge 15 dan t < 25. Gambar 4 merupakan grafik penyelesaiannya.', opts:[['A','Benar'],['B','Salah']], ans:['A'] },
+      { uid:'me-25', track:'timur_tengah', num:25, type:'bs', sel:1, topic:'Pertidaksamaan Oven', graph:'numline_me24', prompt:'Lama pemanggangan 25 menit memenuhi sistem pertidaksamaan t \\ge 15 dan t < 25.', opts:[['A','Benar'],['B','Salah']], ans:['B'] }
+    ];
+
+    // =========================================================================
+    // 2. WEB AUDIO API (TING, POP, SIREN, SAD TROMBONE, VICTORY FANFARE)
+    // =========================================================================
+    const Sound = {
+      ctx: null, muted: false,
+      init() {
+        if (this.muted) return null;
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return this.ctx;
+      },
+      ting() {
+        const c = this.init(); if (!c) return;
+        const n = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(880, n); o.frequency.exponentialRampToValueAtTime(1318, n + 0.08);
+        g.gain.setValueAtTime(0.001, n); g.gain.linearRampToValueAtTime(0.18, n + 0.02); g.gain.exponentialRampToValueAtTime(0.001, n + 0.28);
+        o.connect(g); g.connect(c.destination); o.start(n); o.stop(n + 0.3);
+      },
+      pop() {
+        const c = this.init(); if (!c) return;
+        const n = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(500, n); o.frequency.exponentialRampToValueAtTime(280, n + 0.07);
+        g.gain.setValueAtTime(0.12, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.09);
+        o.connect(g); g.connect(c.destination); o.start(n); o.stop(n + 0.1);
+      },
+      siren() {
+        const c = this.init(); if (!c) return;
+        const n = c.currentTime;
+        for (let i = 0; i < 3; i++) {
+          const t = n + i * 0.28, o = c.createOscillator(), g = c.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(640, t); o.frequency.linearRampToValueAtTime(980, t + 0.13); o.frequency.linearRampToValueAtTime(600, t + 0.26);
+          g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.14, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + 0.27);
+          o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.28);
+        }
+      },
+      sad() {
+        const c = this.init(); if (!c) return;
+        const n = c.currentTime;
+        [[311,0,0.28],[293,0.3,0.28],[277,0.6,0.28],[261,0.9,0.65]].forEach(([f,s,d],idx) => {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(f, n+s);
+          if (idx === 3) o.frequency.linearRampToValueAtTime(220, n+s+d);
+          g.gain.setValueAtTime(0.001, n+s); g.gain.linearRampToValueAtTime(0.13, n+s+0.04); g.gain.exponentialRampToValueAtTime(0.001, n+s+d);
+          o.connect(g); g.connect(c.destination); o.start(n+s); o.stop(n+s+d+0.02);
+        });
+      },
+      victory() {
+        const c = this.init(); if (!c) return;
+        const n = c.currentTime;
+        [[523,0,0.14],[659,0.12,0.14],[784,0.24,0.14],[1046,0.38,0.55],[784,0.38,0.55]].forEach(([f,s,d]) => {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(f, n+s);
+          g.gain.setValueAtTime(0.001, n+s); g.gain.linearRampToValueAtTime(0.16, n+s+0.03); g.gain.exponentialRampToValueAtTime(0.001, n+s+d);
+          o.connect(g); g.connect(c.destination); o.start(n+s); o.stop(n+s+d+0.02);
+        });
+      }
+    };
+
+    // =========================================================================
+    // 3. SAFE MATH RENDERER & SVG MASCOT + GRAPHS
+    // =========================================================================
+    function readBraced(str, idx) {
+      if (str[idx] !== '{') return { c: str[idx] || '', next: idx + 1 };
+      let d = 0, i = idx;
+      while (i < str.length) {
+        if (str[i] === '{') d++;
+        else if (str[i] === '}') { d--; if (d === 0) return { c: str.slice(idx + 1, i), next: i + 1 }; }
+        i++;
+      }
+      return { c: str.slice(idx + 1), next: str.length };
+    }
+
+    function buildMathFragment(str) {
+      const frag = document.createDocumentFragment();
+      let i = 0, buf = '';
+      const flush = () => { if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ''; } };
+      while (i < str.length) {
+        if (str.startsWith('\\frac', i)) {
+          flush();
+          const num = readBraced(str, i + 5), den = readBraced(str, num.next);
+          const span = document.createElement('span'); span.className = 'frac';
+          const sn = document.createElement('span'); sn.className = 'frac-num'; sn.appendChild(buildMathFragment(num.c));
+          const sd = document.createElement('span'); sd.className = 'frac-den'; sd.appendChild(buildMathFragment(den.c));
+          span.appendChild(sn); span.appendChild(sd); frag.appendChild(span);
+          i = den.next; continue;
+        }
+        if (str.startsWith('\\sqrt', i)) {
+          flush();
+          const arg = readBraced(str, i + 5);
+          const w = document.createElement('span'); w.className = 'sqrt-wrap';
+          const r = document.createElement('span'); r.textContent = '√';
+          const b = document.createElement('span'); b.className = 'sqrt-body'; b.appendChild(buildMathFragment(arg.c));
+          w.appendChild(r); w.appendChild(b); frag.appendChild(w);
+          i = arg.next; continue;
+        }
+        if (str.startsWith('\\times', i)) { buf += '×'; i += 6; continue; }
+        if (str.startsWith('\\div', i)) { buf += '÷'; i += 4; continue; }
+        if (str.startsWith('\\le', i)) { buf += '≤'; i += 3; continue; }
+        if (str.startsWith('\\ge', i)) { buf += '≥'; i += 3; continue; }
+        if (str.startsWith('\\ne', i)) { buf += '≠'; i += 3; continue; }
+        if (str.startsWith('\\log', i)) { buf += 'log'; i += 4; continue; }
+        if (str[i] === '^') {
+          flush();
+          const supArg = readBraced(str, i + 1);
+          const sup = document.createElement('sup'); sup.appendChild(buildMathFragment(supArg.c));
+          frag.appendChild(sup); i = supArg.next; continue;
+        }
+        if (str[i] === '_') {
+          flush();
+          const subArg = readBraced(str, i + 1);
+          const sub = document.createElement('sub'); sub.appendChild(buildMathFragment(subArg.c));
+          frag.appendChild(sub); i = subArg.next; continue;
+        }
+        buf += str[i]; i++;
+      }
+      flush();
+      return frag;
+    }
+
+    function mascotSVG(mood, caption, px = 96) {
+      let eyes = '<circle cx="43" cy="60" r="6" fill="#1E293B"/><circle cx="77" cy="60" r="6" fill="#1E293B"/><circle cx="45" cy="58" r="2.2" fill="#FFF"/><circle cx="79" cy="58" r="2.2" fill="#FFF"/>';
+      let mouth = '<path d="M51 77 Q55.5 83 60 77 Q64.5 83 69 77" fill="none" stroke="#7C2D12" stroke-width="3" stroke-linecap="round"/>';
+      let extra = '';
+      if (mood === 'panic') {
+        eyes = '<circle cx="43" cy="58" r="9" fill="#FFF" stroke="#1E293B" stroke-width="2.5"/><circle cx="77" cy="58" r="9" fill="#FFF" stroke="#1E293B" stroke-width="2.5"/><circle cx="43" cy="58" r="3" fill="#1E293B"/><circle cx="77" cy="58" r="3" fill="#1E293B"/><path d="M97 44 C102 52 102 58 97 58 C92 58 92 52 97 44 Z" fill="#38BDF8"/>';
+        mouth = '<ellipse cx="60" cy="83" rx="7" ry="8" fill="#991B1B"/>';
+      } else if (mood === 'crying') {
+        eyes = '<rect x="37" y="64" width="11" height="28" rx="4" fill="#60A5FA" opacity="0.85"/><rect x="72" y="64" width="11" height="28" rx="4" fill="#60A5FA" opacity="0.85"/><path d="M35 60 L48 56 L36 53" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/><path d="M85 60 L72 56 L84 53" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>';
+        mouth = '<path d="M49 85 Q54 78 60 84 Q66 78 71 85" fill="none" stroke="#7C2D12" stroke-width="3" stroke-linecap="round"/>';
+      } else if (mood === 'party') {
+        extra = '<polygon points="60,2 44,30 76,30" fill="#EC4899" stroke="#831843" stroke-width="2.5"/><circle cx="60" cy="4" r="5" fill="#FDE047"/>';
+        eyes = '<rect x="29" y="51" width="26" height="16" rx="5" fill="#0F172A"/><rect x="65" y="51" width="26" height="16" rx="5" fill="#0F172A"/><line x1="55" y1="57" x2="65" y2="57" stroke="#0F172A" stroke-width="3"/>';
+        mouth = '<path d="M48 76 Q60 90 72 76 Z" fill="#F43F5E" stroke="#7C2D12" stroke-width="2.5"/>';
+      }
+      return `<div class="mascot-box"><div class="mascot-ring ${mood}"><svg width="${px}" height="${px}" viewBox="0 0 120 120">${extra}<polygon points="24,45 18,14 48,32" fill="#FDBA74" stroke="#7C2D12" stroke-width="3.5"/><polygon points="96,45 102,14 72,32" fill="#FDBA74" stroke="#7C2D12" stroke-width="3.5"/><ellipse cx="60" cy="66" rx="42" ry="37" fill="#FED7AA" stroke="#7C2D12" stroke-width="3.5"/><ellipse cx="32" cy="73" rx="7" ry="4.5" fill="#FDA4AF"/><ellipse cx="88" cy="73" rx="7" ry="4.5" fill="#FDA4AF"/>${eyes}<polygon points="56,69 64,69 60,74" fill="#F43F5E"/>${mouth}</svg></div>${caption ? `<div class="mascot-caption">${caption}</div>` : ''}</div>`;
+    }
+
+    function miniLineSVG(label, min, max, lv, rv, lc, rc, twoTails = false) {
+      const W = 320, pad = 24, y = 24, step = (W - pad * 2) / (max - min), tx = v => pad + (v - min) * step;
+      let ticks = '';
+      for (let v = min; v <= max; v++) {
+        ticks += `<line x1="${tx(v)}" y1="${y-4}" x2="${tx(v)}" y2="${y+4}" stroke="#334155" stroke-width="1.5"/><text x="${tx(v)}" y="${y+17}" text-anchor="middle" font-size="10.5" fill="#334155">${v}</text>`;
+      }
+      const seg = twoTails
+        ? `<line x1="12" y1="${y}" x2="${tx(lv)}" y2="${y}" stroke="#2563EB" stroke-width="4.5"/><line x1="${tx(rv)}" y1="${y}" x2="${W-12}" y2="${y}" stroke="#2563EB" stroke-width="4.5"/>`
+        : `<line x1="${tx(lv)}" y1="${y}" x2="${tx(rv)}" y2="${y}" stroke="#2563EB" stroke-width="4.5"/>`;
+      return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">${label ? `<strong style="width:18px;">${label}.</strong>` : ''}<svg viewBox="0 0 ${W} 52" style="width:100%;max-width:340px;height:auto;"><line x1="10" y1="${y}" x2="${W-10}" y2="${y}" stroke="#334155" stroke-width="2"/>${seg}${ticks}<circle cx="${tx(lv)}" cy="${y}" r="5" fill="${lc ? '#2563EB' : '#FFF'}" stroke="#2563EB" stroke-width="2.5"/><circle cx="${tx(rv)}" cy="${y}" r="5" fill="${rc ? '#2563EB' : '#FFF'}" stroke="#2563EB" stroke-width="2.5"/></svg></div>`;
+    }
+
+    function graphHTML(kind) {
+      if (!kind) return '';
+      if (kind === 'line_ak7') {
+        return `<div style="background:#FFF;border:2px solid #BAE6FD;border-radius:16px;padding:12px;display:inline-block;"><svg viewBox="0 0 260 200" width="250"><line x1="15" y1="65" x2="245" y2="65" stroke="#1E293B" stroke-width="1.8"/><line x1="65" y1="10" x2="65" y2="190" stroke="#1E293B" stroke-width="1.8"/><line x1="35" y1="181" x2="235" y2="48" stroke="#2563EB" stroke-width="2.5"/><circle cx="65" cy="161" r="4" fill="#0F172A"/><text x="72" y="172" font-size="11" font-weight="700">(0, -4)</text><circle cx="209" cy="65" r="4" fill="#0F172A"/><text x="200" y="56" font-size="11" font-weight="700">(6, 0)</text></svg><div style="text-align:center;font-size:0.75rem;color:#64748B;font-weight:700;">Gambar 1</div></div>`;
+      }
+      if (kind === 'ineq_ak8') {
+        return `<div style="background:#FFF;border:2px solid #BAE6FD;border-radius:16px;padding:12px;display:inline-block;"><svg viewBox="0 0 260 180" width="250"><polygon points="16,112 244,158 244,12 16,12" fill="#BAE6FD" opacity="0.7"/><line x1="15" y1="140" x2="245" y2="140" stroke="#1E293B" stroke-width="1.8"/><line x1="50" y1="12" x2="50" y2="170" stroke="#1E293B" stroke-width="1.8"/><line x1="16" y1="112" x2="244" y2="158" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="50" cy="84" r="4" fill="#0F172A"/><text x="56" y="79" font-size="11" font-weight="700">(0, 2)</text><circle cx="218" cy="140" r="4" fill="#0F172A"/><text x="210" y="156" font-size="11" font-weight="700">(6, 0)</text></svg><div style="text-align:center;font-size:0.75rem;color:#64748B;font-weight:700;">Gambar 2 (Garis putus-putus)</div></div>`;
+      }
+      if (kind === 'system_ak9') {
+        return `<div style="background:#FFF;border:2px solid #BAE6FD;border-radius:16px;padding:12px;display:inline-block;"><svg viewBox="0 0 260 210" width="250"><polygon points="36,190 102,190 80,130 36,110" fill="#93C5FD" opacity="0.65"/><line x1="20" y1="190" x2="245" y2="190" stroke="#1E293B" stroke-width="1.8"/><line x1="36" y1="10" x2="36" y2="202" stroke="#1E293B" stroke-width="1.8"/><line x1="32" y1="14" x2="108" y2="202" stroke="#2563EB" stroke-width="2.2"/><line x1="24" y1="104" x2="232" y2="198" stroke="#DC2626" stroke-width="2.2"/><text x="42" y="25" font-size="10" font-weight="700">(0, 9)</text><text x="106" y="185" font-size="10" font-weight="700">(3, 0)</text><text x="42" y="106" font-size="10" font-weight="700">(0, 4)</text><text x="202" y="184" font-size="10" font-weight="700">(8, 0)</text></svg><div style="text-align:center;font-size:0.75rem;color:#64748B;font-weight:700;">Gambar 3</div></div>`;
+      }
+      if (kind === 'system_ak16') {
+        return `<div style="background:#FFF;border:2px solid #BAE6FD;border-radius:16px;padding:12px;display:inline-block;"><svg viewBox="0 0 260 210" width="250"><polygon points="36,190 168,190 124,130 36,70" fill="#93C5FD" opacity="0.65"/><line x1="20" y1="190" x2="245" y2="190" stroke="#1E293B" stroke-width="1.8"/><line x1="36" y1="10" x2="36" y2="202" stroke="#1E293B" stroke-width="1.8"/><line x1="36" y1="10" x2="176" y2="200" stroke="#DC2626" stroke-width="2.2"/><line x1="30" y1="66" x2="220" y2="195" stroke="#2563EB" stroke-width="2.2"/><text x="64" y="34" font-size="10" fill="#DC2626" font-weight="700">2x+y=12</text><text x="165" y="148" font-size="10" fill="#2563EB" font-weight="700">x+y=8</text><circle cx="124" cy="130" r="3.5" fill="#0F172A"/><text x="130" y="126" font-size="10" font-weight="700">(4, 4)</text></svg><div style="text-align:center;font-size:0.75rem;color:#64748B;font-weight:700;">Gambar 4</div></div>`;
+      }
+      if (kind === 'system_ak24') {
+        return `<div style="background:#FFF;border:2px solid #BAE6FD;border-radius:16px;padding:12px;display:inline-block;"><svg viewBox="0 0 260 200" width="250"><polygon points="36,180 171,180 156,160 36,120" fill="#93C5FD" opacity="0.65"/><line x1="20" y1="180" x2="245" y2="180" stroke="#1E293B" stroke-width="1.8"/><line x1="36" y1="10" x2="36" y2="192" stroke="#1E293B" stroke-width="1.8"/><line x1="36" y1="12" x2="180" y2="192" stroke="#2563EB" stroke-width="2.2"/><line x1="28" y1="117" x2="226" y2="185" stroke="#DC2626" stroke-width="2.2"/><text x="160" y="154" font-size="10" font-weight="700">(8, 2)</text></svg><div style="text-align:center;font-size:0.75rem;color:#64748B;font-weight:700;">Gambar 6</div></div>`;
+      }
+      if (kind === 'numline_ak17') return `<div style="background:#FFF;border:2px solid #BAE6FD;border-radius:16px;padding:10px;display:inline-block;">${miniLineSVG('', -3, 7, -1, 5, false, true)}</div>`;
+      if (kind === 'numline_cam17') return `<div style="background:#FFF;border:2px solid #BAE6FD;border-radius:16px;padding:10px;display:inline-block;">${miniLineSVG('', -3, 5, -1, 3, false, true)}</div>`;
+      if (kind === 'numline_cam25') return `<div style="background:#FFF;border:2px solid #BAE6FD;border-radius:16px;padding:10px;display:inline-block;">${miniLineSVG('', -4, 7, -2, 5, true, false)}</div>`;
+      if (kind === 'numline_me24') return `<div style="background:#FFF;border:2px solid #BAE6FD;border-radius:16px;padding:10px;display:inline-block;">${miniLineSVG('', 10, 30, 15, 25, true, false)}</div>`;
+      if (kind === 'numline_cam9') {
+        return `<div style="background:#FFF;border:2px solid #BAE6FD;border-radius:16px;padding:12px;max-width:400px;">${miniLineSVG('A', -5, 4, -3, 2, true, false)}${miniLineSVG('B', -5, 4, -3, 2, false, true)}${miniLineSVG('C', -5, 4, -3, 2, true, true)}${miniLineSVG('D', -5, 4, -3, 2, false, false)}</div>`;
+      }
+      if (kind === 'numline_me9') {
+        return `<div style="background:#FFF;border:2px solid #BAE6FD;border-radius:16px;padding:12px;max-width:400px;">${miniLineSVG('A', -5, 5, -3, 2, false, false)}${miniLineSVG('B', -5, 5, -3, 2, false, true)}${miniLineSVG('C', -5, 5, -3, 2, true, false)}${miniLineSVG('D', -5, 5, -3, 2, true, true)}${miniLineSVG('E', -5, 5, -3, 2, true, true, true)}</div>`;
+      }
+      return '';
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE & ANTI-CHEAT CONTROLLER
+    // =========================================================================
+    const state = {
+      phase: 'welcome',
+      name: '',
+      presetId: 'gabungan_15',
+      questions: [],
+      idx: 0,
+      answers: {},
+      secondsLeft: 1800,
+      timerId: null,
+      violations: 0,
+      lastWarnAt: 0,
+      graceUntil: 0,
+      wasFS: false,
+      modalOpen: false
+    };
+
+    const $ = id => document.getElementById(id);
+    const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function preparePreset(pid, doShuffle) {
+      const p = PRESETS.find(x => x.id === pid) || PRESETS[0];
+      let list = [];
+      if (p.featuredOnly) list = ALL_QUESTIONS.filter(q => q.feat);
+      else if (p.all) list = [...ALL_QUESTIONS];
+      else list = ALL_QUESTIONS.filter(q => q.track === p.track && p.nums.includes(q.num));
+      const ordered = doShuffle ? shuffle(list) : list;
+      return ordered.map(q => ({
+        ...q,
+        sOpts: doShuffle && q.type !== 'bs' ? shuffle(q.opts) : [...q.opts]
+      }));
+    }
+
+    function renderPresets() {
+      $('preset-list').innerHTML = PRESETS.map(p => `
+        <button type="button" class="preset-item ${state.presetId === p.id ? 'active' : ''}" data-pid="${p.id}">
+          <div><div style="font-weight:700;color:#0F172A;">${p.title}</div><div style="font-size:0.78rem;color:#475569;">${p.sub}</div></div>
+          <span class="mono" style="font-size:0.75rem;font-weight:700;white-space:nowrap;">${p.badge}</span>
+        </button>
+      `).join('');
+      document.querySelectorAll('.preset-item').forEach(btn => {
+        btn.onclick = () => { Sound.pop(); state.presetId = btn.dataset.pid; renderPresets(); };
+      });
+    }
+
+    function showScreen(name) {
+      ['welcome', 'exam', 'result', 'disqualified'].forEach(s => {
+        $('screen-' + s).classList.toggle('hidden', s !== name);
+      });
+      $('hud-timer').classList.toggle('hidden', name !== 'exam');
+      $('hud-warn').classList.toggle('hidden', name !== 'exam');
+      $('confetti-canvas').classList.add('hidden');
+      state.phase = name;
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(state.secondsLeft / 60), s = state.secondsLeft % 60;
+      $('hud-timer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      $('hud-timer').classList.toggle('danger', state.secondsLeft <= 180);
+    }
+
+    async function requestFS() {
+      state.graceUntil = Date.now() + 900;
+      try {
+        if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+          state.wasFS = true;
+        }
+      } catch {}
+    }
+
+    function exitFS() {
+      try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {}
+      state.wasFS = false;
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.idx];
+      const picked = state.answers[q.uid] || [];
+      $('q-meta').textContent = `Soal ${state.idx + 1} dari ${state.questions.length} · ${TRACK_NAMES[q.track]} · ${q.topic}`;
+      $('q-type-label').textContent = q.type === 'pg_kompleks' ? `PG Kompleks (${picked.length}/${q.sel})` : q.type === 'bs' ? 'Benar / Salah' : 'Pilihan Ganda';
+
+      const promptEl = $('q-prompt');
+      promptEl.innerHTML = '';
+      promptEl.appendChild(buildMathFragment(q.prompt));
+
+      $('q-graph').innerHTML = graphHTML(q.graph);
+      $('q-hint').classList.add('hidden');
+
+      const optsWrap = $('q-options');
+      optsWrap.innerHTML = '';
+      q.sOpts.forEach((opt, i) => {
+        const [oid, otext] = opt;
+        const isSel = picked.includes(oid);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn' + (isSel ? ' selected' : '');
+
+        const badge = document.createElement('span');
+        badge.className = 'option-letter';
+        badge.textContent = LETTERS[i] || oid;
+
+        const txt = document.createElement('span');
+        txt.style.flex = '1';
+        txt.appendChild(buildMathFragment(otext));
+
+        btn.appendChild(badge);
+        btn.appendChild(txt);
+        btn.onclick = () => {
+          Sound.ting();
+          let cur = [...(state.answers[q.uid] || [])];
+          if (q.type === 'pg_kompleks') {
+            if (cur.includes(oid)) cur = cur.filter(x => x !== oid);
+            else if (cur.length >= q.sel) {
+              $('q-hint').textContent = `Eits, soal ini cukup pilih ${q.sel} jawaban aja ya!`;
+              $('q-hint').classList.remove('hidden');
+              return;
+            } else cur.push(oid);
+          } else cur = [oid];
+          state.answers[q.uid] = cur;
+          renderQuestion();
+        };
+        optsWrap.appendChild(btn);
+      });
+
+      const doneCount = state.questions.filter(x => (state.answers[x.uid] || []).length > 0).length;
+      $('q-progress').textContent = `${doneCount}/${state.questions.length}`;
+      $('q-nav-grid').innerHTML = state.questions.map((x, i) => {
+        const cls = i === state.idx ? 'current' : (state.answers[x.uid] || []).length > 0 ? 'done' : '';
+        return `<button type="button" class="num-btn ${cls}" data-i="${i}">${i + 1}</button>`;
+      }).join('');
+      document.querySelectorAll('.num-btn').forEach(b => {
+        b.onclick = () => { Sound.pop(); state.idx = Number(b.dataset.i); renderQuestion(); };
+      });
+
+      $('btn-prev').disabled = state.idx === 0;
+      const isLast = state.idx === state.questions.length - 1;
+      $('btn-next').classList.toggle('hidden', isLast);
+      $('btn-finish-inline').classList.toggle('hidden', !isLast);
+
+      $('exam-mascot').innerHTML = mascotSVG(
+        doneCount === state.questions.length ? 'excited' : 'happy',
+        q.type === 'pg_kompleks' ? `Hati-hati PG Kompleks, pilih ${q.sel} jawaban ya!` : 'Pelan-pelan tapi pasti, hitung yang teliti ya!',
+        88
+      );
+      $('exam-student-info').textContent = `Peserta: ${state.name}`;
+    }
+
+    function launchConfetti() {
+      const canvas = $('confetti-canvas');
+      canvas.classList.remove('hidden');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const colors = ['#FACC15','#38BDF8','#F472B6','#34D399','#A78BFA'];
+      const parts = Array.from({length:130}, () => ({
+        x: Math.random()*canvas.width, y: Math.random()*-canvas.height,
+        vx: (Math.random()-0.5)*4, vy: 2.5+Math.random()*4,
+        w: 8+Math.random()*6, h: 5+Math.random()*5,
+        c: colors[Math.floor(Math.random()*colors.length)], r: Math.random()*6
+      }));
+      function frame() {
+        if (state.phase !== 'result') return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.r += 0.08;
+          if (p.y > canvas.height + 20) { p.y = -15; p.x = Math.random()*canvas.width; }
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+          ctx.fillStyle = p.c; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); ctx.restore();
+        });
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function finishExam() {
+      clearInterval(state.timerId);
+      exitFS();
+      state.modalOpen = false;
+      $('modal-warning').classList.add('hidden');
+      showScreen('result');
+
+      let earned = 0;
+      state.questions.forEach(q => {
+        const p = state.answers[q.uid] || [];
+        if (q.type === 'pg_kompleks') {
+          const wrong = p.some(x => !q.ans.includes(x));
+          if (!wrong && p.length > 0) earned += p.filter(x => q.ans.includes(x)).length / q.ans.length;
+        } else if (p.length === 1 && p[0] === q.ans[0]) {
+          earned += 1;
+        }
+      });
+      const score = Math.round((earned / state.questions.length) * 100);
+      const today = new Intl.DateTimeFormat('id-ID', { day:'numeric', month:'long', year:'numeric' }).format(new Date());
+      const pName = (PRESETS.find(x => x.id === state.presetId) || PRESETS[0]).title;
+
+      if (score >= 78) {
+        Sound.victory();
+        launchConfetti();
+        $('screen-result').innerHTML = `
+          <div class="card no-print" style="background:linear-gradient(135deg,#ECFDF5,#FEF9C3,#E0F2FE);border-color:#6EE7B7;text-align:center;">
+            ${mascotSVG('party', 'Aseeeek! Kucing Mochi ikut joget dangdut!', 110)}
+            <h1 style="font-size:2rem;color:#065F46;margin:14px 0 8px;">GOKIL! Nilaimu ${score}! Otakmu memang encer bagaikan air es! 🥳🎉</h1>
+            <p style="margin:0;color:#334155;">Selamat ${state.name}! Kamu sukses tembus KKM 78 dengan nilai <strong>${score}/100</strong>.</p>
+          </div>
+          <div class="certificate">
+            <div class="certificate-inner">
+              <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.12em;color:#0369A1;">SERTIFIKAT KELULUSAN RESMI ANTI-NYONTEK</div>
+              <h2 style="font-size:1.75rem;margin:6px 0 14px;">Sertifikat Juara Matematika Kelas X</h2>
+              <div style="font-size:0.9rem;color:#64748B;">Diberikan dengan penuh hormat kepada:</div>
+              <div class="font-display" style="font-size:2.1rem;font-weight:700;color:#DB2777;margin:6px 0 12px;">${state.name}</div>
+              <p style="max-width:500px;margin:0 auto 18px;color:#334155;">Telah menaklukkan <strong>${pName}</strong> dengan skor akhir <strong>${score}/100</strong> pada tanggal <strong>${today}</strong>.</p>
+              <div style="display:flex;justify-content:center;gap:28px;flex-wrap:wrap;border-top:1px solid #E2E8F0;padding-top:14px;">
+                <div><small style="color:#64748B;">Skor Akhir</small><div class="mono" style="font-size:1.4rem;font-weight:700;color:#047857;">${score} / 100</div></div>
+                <div><small style="color:#64748B;">Tanggal Ujian</small><div style="font-weight:700;">${today}</div></div>
+                <div><small style="color:#64748B;">Pengesahan</small><div style="font-weight:700;">Kucing Mochi 🐾</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="no-print" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px;">
+            <button class="btn btn-sky" onclick="window.print()">🖨️ Cetak Sertifikat</button>
+            <button class="btn btn-primary" onclick="location.reload()">🏠 Kembali ke Beranda</button>
+          </div>
+        `;
+      } else {
+        Sound.sad();
+        $('screen-result').innerHTML = `
+          <div class="card" style="background:linear-gradient(135deg,#FFF1F2,#FEF9C3,#E0F2FE);border-color:#FECDD3;text-align:center;padding:36px 24px;">
+            ${mascotSVG('crying', 'Huaaa jangan sedih, Mochi temenin ngulang ya! 😿', 110)}
+            <div class="mono" style="margin-top:14px;font-weight:700;color:#E11D48;">SKOR KAMU: ${score} / 100 · TARGET KKM: 78</div>
+            <h1 style="font-size:1.85rem;margin:10px 0;">Waduh, nilaimu ${score}. Kurang dikit lagi padahal KKM-nya 78! Yuk jangan nyerah, coba lagi sampai tembus! 😂</h1>
+            <p style="max-width:540px;margin:0 auto 22px;color:#475569;">Biar makin jago (dan nggak sekadar hafalin posisi A/B/C/D), urutan soal &amp; opsi jawaban bakal diacak ulang ya!</p>
+            <button id="btn-retry-shuffle" class="btn btn-primary" style="font-size:1.1rem;padding:15px 28px;">
+              🔄 Kerjakan Ulang (Demi Harga Diri!)
+            </button>
+          </div>
+        `;
+        $('btn-retry-shuffle').onclick = () => startExam(true);
+      }
+    }
+
+    function triggerViolation(reason) {
+      if (state.phase !== 'exam') return;
+      const now = Date.now();
+      if (now < state.graceUntil || now - state.lastWarnAt < 1300) return;
+      state.lastWarnAt = now;
+      state.violations++;
+      $('hud-warn').textContent = `Pelanggaran: ${state.violations}/3`;
+
+      if (state.violations > 3) {
+        clearInterval(state.timerId);
+        exitFS();
+        state.modalOpen = false;
+        $('modal-warning').classList.add('hidden');
+        Sound.sad();
+        showScreen('disqualified');
+        $('screen-disqualified').innerHTML = `
+          <div class="card" style="background:#FFF1F2;border:4px solid #FDA4AF;text-align:center;padding:38px 24px;max-width:620px;margin:0 auto;">
+            ${mascotSVG('crying', 'Sirene bunyi terus! Kamu diangkut mobil patroli! 🚓', 110)}
+            <h1 style="color:#9F1239;font-size:2rem;margin:16px 0 10px;">DISKUALIFIKASI KARENA KEBANYAKAN JALAN-JALAN! 🚓</h1>
+            <p style="color:#334155;margin:0 0 22px;">Aduh ${state.name}, kamu keluar tab/layar lebih dari 3 kali nih. Ujian otomatis dihentikan!</p>
+            <button id="btn-dq-retry" class="btn btn-primary" style="font-size:1.05rem;">🔄 Mulai Ulang (Janji Gak Kabur!)</button>
+          </div>
+        `;
+        $('btn-dq-retry').onclick = () => startExam(true);
+      } else {
+        Sound.siren();
+        state.modalOpen = true;
+        $('modal-mascot').innerHTML = mascotSVG('panic', '', 100);
+        $('modal-count').textContent = `PELANGGARAN KE-${state.violations} DARI MAKSIMAL 3`;
+        $('modal-reason').textContent = reason;
+        $('modal-warning').classList.remove('hidden');
+      }
+    }
+
+    async function startExam(doShuffle) {
+      const name = $('input-name').value.trim();
+      if (!name) {
+        $('name-error').textContent = 'Isi nama lengkapmu dulu ya biar sertifikatnya gak kosong!';
+        return;
+      }
+      $('name-error').textContent = '';
+      state.name = name;
+      state.questions = preparePreset(state.presetId, doShuffle);
+      state.idx = 0;
+      state.answers = {};
+      state.violations = 0;
+      state.secondsLeft = state.questions.length * 120;
+      $('hud-warn').textContent = 'Pelanggaran: 0/3';
+      Sound.pop();
+      await requestFS();
+      showScreen('exam');
+      updateTimerUI();
+      renderQuestion();
+      clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        state.secondsLeft--;
+        updateTimerUI();
+        if (state.secondsLeft <= 0) finishExam();
+      }, 1000);
+    }
+
+    // Bind events
+    $('btn-mute').onclick = () => {
+      Sound.muted = !Sound.muted;
+      $('btn-mute').textContent = Sound.muted ? '🔇' : '🔊';
+    };
+    $('btn-start').onclick = () => startExam(false);
+    $('btn-prev').onclick = () => { if (state.idx > 0) { Sound.pop(); state.idx--; renderQuestion(); } };
+    $('btn-next').onclick = () => { if (state.idx < state.questions.length - 1) { Sound.pop(); state.idx++; renderQuestion(); } };
+    $('btn-finish-inline').onclick = finishExam;
+    $('btn-finish-side').onclick = finishExam;
+    $('btn-return-fs').onclick = async () => {
+      Sound.pop();
+      await requestFS();
+      state.modalOpen = false;
+      $('modal-warning').classList.add('hidden');
+    };
+
+    document.addEventListener('visibilitychange', () => { if (document.hidden) triggerViolation('Ketahuan pindah tab atau buka aplikasi lain!'); });
+    window.addEventListener('blur', () => triggerViolation('Layar ujian kehilangan fokus — jangan lirik catatan ya!'));
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement) state.wasFS = true;
+      else if (state.wasFS) triggerViolation('Kamu keluar dari mode Layar Penuh (Fullscreen)!');
+    });
+    document.addEventListener('contextmenu', e => {
+      if (state.phase === 'exam') { e.preventDefault(); triggerViolation('Klik kanan dilarang selama ujian!'); }
+    });
+    document.addEventListener('keydown', e => {
+      if (state.phase !== 'exam') return;
+      const k = e.key.toLowerCase();
+      if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && ['c','v','x','u','s','p'].includes(k)) || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i','j','c'].includes(k))) {
+        e.preventDefault();
+        triggerViolation(`Tombol terlarang (${e.key.toUpperCase()}) terdeteksi Radar Anti-Nyontek!`);
+      }
+    });
+
+    // Init
+    $('welcome-mascot').innerHTML = mascotSVG('happy', 'Jangan coba lirik tab sebelah, aku awasin lho! 👀', 105);
+    renderPresets();
+  </script>
+</body>
+</html>
