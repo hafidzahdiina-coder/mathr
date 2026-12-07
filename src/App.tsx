@@ -6,11 +6,13 @@ import {
   ChevronRight,
   Clock,
   Download,
+  FileSpreadsheet,
   Maximize2,
   Printer,
   RotateCcw,
   ShieldAlert,
   Sparkles,
+  Trash2,
   Volume2,
   VolumeX,
   XCircle,
@@ -27,6 +29,15 @@ import { MathGraph } from './components/MathGraph';
 import { Mascot, MascotMood } from './components/Mascot';
 import { ConfettiCanvas } from './components/ConfettiCanvas';
 import { soundFX } from './utils/sound';
+import {
+  clearResultHistory,
+  downloadAllStudentsCSV,
+  downloadStudentResultCSV,
+  loadResultHistory,
+  saveResultToHistory,
+  StudentQuestionDetail,
+  StudentResultRecord,
+} from './utils/exportResults';
 
 type Phase = 'welcome' | 'exam' | 'result' | 'disqualified';
 
@@ -100,10 +111,15 @@ export default function App() {
   const [muted, setMuted] = useState(false);
   const [attemptCount, setAttemptCount] = useState(1);
   const [showReview, setShowReview] = useState(false);
+  const [resultHistory, setResultHistory] = useState<StudentResultRecord[]>(() =>
+    loadResultHistory()
+  );
+  const [latestRecord, setLatestRecord] = useState<StudentResultRecord | null>(null);
 
   const lastViolationAtRef = useRef(0);
   const graceUntilRef = useRef(0);
   const wasFullscreenRef = useRef(false);
+  const savedAttemptRef = useRef(false);
 
   const activePresetObj = useMemo(
     () => EXAM_PRESETS.find((p) => p.id === selectedPreset) ?? EXAM_PRESETS[0],
@@ -168,19 +184,109 @@ export default function App() {
     setPhase('result');
   }, [exitFullscreen]);
 
-  // Play outcome audio when entering result/disqualified phase
+  const buildCurrentRecord = useCallback(
+    (statusOverride?: 'DISKUALIFIKASI', finalViolations?: number): StudentResultRecord => {
+      const { score: finalScore, earnedPoints: finalEarned } = computeScore();
+      const totalSeconds = questions.length * 2 * 60;
+      const usedSec = Math.max(0, totalSeconds - secondsLeft);
+      const now = new Date();
+      const dateStr = new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(now);
+
+      const details: StudentQuestionDetail[] = questions.map((q, idx) => {
+        const picked = answers[q.uid] ?? [];
+        const pickedText =
+          picked.length === 0
+            ? '(Kosong)'
+            : picked.map((id) => q.options.find((o) => o.id === id)?.text ?? id).join(' | ');
+        const correctText = q.correctOptionIds
+          .map((id) => q.options.find((o) => o.id === id)?.text ?? id)
+          .join(' | ');
+
+        let status: StudentQuestionDetail['status'] = 'Salah';
+        if (picked.length === 0) {
+          status = 'Kosong';
+        } else if (q.type === 'pg_kompleks') {
+          const hasWrong = picked.some((id) => !q.correctOptionIds.includes(id));
+          if (!hasWrong) {
+            status = picked.length === q.correctOptionIds.length ? 'Benar' : 'Sebagian';
+          }
+        } else if (picked[0] === q.correctOptionIds[0]) {
+          status = 'Benar';
+        }
+
+        return {
+          no: idx + 1,
+          trackLabel: TRACK_LABELS[q.track],
+          pdfNumber: q.pdfNumber,
+          topic: q.topic,
+          studentAnswer: pickedText,
+          correctAnswer: correctText,
+          status,
+        };
+      });
+
+      const computedStatus: StudentResultRecord['status'] =
+        statusOverride ?? (finalScore >= KKM ? 'LULUS' : 'BELUM LULUS');
+
+      return {
+        id: `${now.getTime()}-${Math.random().toString(36).slice(2, 7)}`,
+        timestampIso: now.toISOString(),
+        dateFormatted: dateStr,
+        studentName: studentName.trim(),
+        presetTitle: activePresetObj.title,
+        score: statusOverride ? 0 : finalScore,
+        earnedPoints: statusOverride ? 0 : finalEarned,
+        totalQuestions: questions.length,
+        status: computedStatus,
+        violations: finalViolations ?? violations,
+        attemptCount,
+        durationUsedSec: usedSec,
+        details,
+      };
+    },
+    [
+      computeScore,
+      questions,
+      secondsLeft,
+      answers,
+      studentName,
+      activePresetObj.title,
+      violations,
+      attemptCount,
+    ]
+  );
+
+  // Play outcome audio & persist result once when entering result/disqualified phase
   useEffect(() => {
     if (phase === 'result') {
-      const { score } = computeScore();
-      if (score >= KKM) {
+      const { score: finalScore } = computeScore();
+      if (finalScore >= KKM) {
         soundFX.playVictoryFanfare();
       } else {
         soundFX.playSadTrombone();
       }
+      if (!savedAttemptRef.current) {
+        savedAttemptRef.current = true;
+        const rec = buildCurrentRecord();
+        setLatestRecord(rec);
+        setResultHistory(saveResultToHistory(rec));
+      }
     } else if (phase === 'disqualified') {
       soundFX.playSadTrombone();
+      if (!savedAttemptRef.current) {
+        savedAttemptRef.current = true;
+        const rec = buildCurrentRecord('DISKUALIFIKASI', Math.max(violations, MAX_VIOLATIONS + 1));
+        setLatestRecord(rec);
+        setResultHistory(saveResultToHistory(rec));
+      }
     }
-  }, [phase, computeScore]);
+  }, [phase, computeScore, buildCurrentRecord, violations]);
 
   // Countdown timer
   useEffect(() => {
@@ -295,6 +401,8 @@ export default function App() {
     setLimitHint('');
     setSecondsLeft(prepared.length * 2 * 60);
     wasFullscreenRef.current = false;
+    savedAttemptRef.current = false;
+    setLatestRecord(null);
     soundFX.playPop();
     await enterFullscreen();
     setPhase('exam');
@@ -553,6 +661,98 @@ export default function App() {
                   </div>
                 </div>
               </div>
+
+              {resultHistory.length > 0 && (
+                <div className="bg-white border-2 border-sky-200 rounded-3xl p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-display font-bold text-xl text-slate-900 flex items-center gap-2">
+                        <FileSpreadsheet className="w-5 h-5 text-sky-600" />
+                        <span>Rekap Hasil Siswa ({resultHistory.length} Catatan)</span>
+                      </h2>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Otomatis tersimpan di browser ini dan bisa langsung diunduh ke format Excel (.CSV).
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundFX.playPop();
+                          downloadAllStudentsCSV(resultHistory);
+                        }}
+                        className="bouncy-btn px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 border-b-3 border-emerald-600 text-slate-950 font-display font-bold text-sm inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Download className="w-4 h-4" />
+                        <span>Unduh Semua Hasil (.CSV)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          clearResultHistory();
+                          setResultHistory([]);
+                        }}
+                        className="bouncy-btn p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-700 cursor-pointer"
+                        title="Hapus semua riwayat nilai"
+                        aria-label="Hapus semua riwayat nilai"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm border-collapse">
+                      <thead>
+                        <tr className="border-b-2 border-slate-100 text-xs text-slate-500">
+                          <th className="py-2 pr-3">Siswa</th>
+                          <th className="py-2 pr-3">Paket</th>
+                          <th className="py-2 pr-3">Skor</th>
+                          <th className="py-2 pr-3">Status</th>
+                          <th className="py-2 pr-3">Tanggal</th>
+                          <th className="py-2 text-right">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {resultHistory.slice(0, 10).map((rec) => (
+                          <tr key={rec.id} className="hover:bg-slate-50/70">
+                            <td className="py-2.5 pr-3 font-bold text-slate-900">{rec.studentName}</td>
+                            <td className="py-2.5 pr-3 text-xs text-slate-600">{rec.presetTitle}</td>
+                            <td className="py-2.5 pr-3 font-mono-num font-bold text-slate-900">
+                              {rec.score}/100
+                            </td>
+                            <td className="py-2.5 pr-3 text-xs font-bold">
+                              <span
+                                className={
+                                  rec.status === 'LULUS'
+                                    ? 'text-emerald-700'
+                                    : rec.status === 'DISKUALIFIKASI'
+                                    ? 'text-rose-700'
+                                    : 'text-amber-700'
+                                }
+                              >
+                                {rec.status}
+                              </span>
+                            </td>
+                            <td className="py-2.5 pr-3 text-xs text-slate-500 whitespace-nowrap">
+                              {rec.dateFormatted}
+                            </td>
+                            <td className="py-2.5 text-right">
+                              <button
+                                type="button"
+                                onClick={() => downloadStudentResultCSV(rec)}
+                                className="text-xs font-bold text-sky-700 hover:underline cursor-pointer whitespace-nowrap"
+                              >
+                                Unduh CSV
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -826,6 +1026,17 @@ export default function App() {
                     </button>
                     <button
                       type="button"
+                      onClick={() => {
+                        soundFX.playPop();
+                        downloadStudentResultCSV(latestRecord ?? buildCurrentRecord());
+                      }}
+                      className="bouncy-btn px-5 py-3 rounded-2xl bg-emerald-400 hover:bg-emerald-300 border-b-4 border-emerald-600 text-slate-950 font-display font-bold text-sm sm:text-base flex items-center gap-2 cursor-pointer"
+                    >
+                      <FileSpreadsheet className="w-5 h-5" />
+                      <span>Unduh Hasil Siswa (.CSV)</span>
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setShowReview((v) => !v)}
                       className="bouncy-btn px-5 py-3 rounded-2xl bg-pink-100 hover:bg-pink-200 border-2 border-pink-300 text-pink-900 font-display font-bold text-sm sm:text-base cursor-pointer"
                     >
@@ -871,6 +1082,17 @@ export default function App() {
                     >
                       <RotateCcw className="w-5 h-5" />
                       <span>Kerjakan Ulang (Demi Harga Diri!)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundFX.playPop();
+                        downloadStudentResultCSV(latestRecord ?? buildCurrentRecord());
+                      }}
+                      className="bouncy-btn px-5 py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 border-b-4 border-emerald-600 text-slate-950 font-display font-bold text-sm sm:text-base flex items-center gap-2 cursor-pointer"
+                    >
+                      <FileSpreadsheet className="w-5 h-5" />
+                      <span>Unduh Hasil Siswa (.CSV)</span>
                     </button>
                     <button
                       type="button"
@@ -970,14 +1192,29 @@ export default function App() {
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={handleRetryShuffled}
-                className="bouncy-btn px-7 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 border-b-4 border-amber-600 text-slate-950 font-display font-bold text-lg inline-flex items-center gap-2 cursor-pointer"
-              >
-                <RotateCcw className="w-5 h-5" />
-                <span>Mulai Ulang (Janji Gak Kabur Lagi!)</span>
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleRetryShuffled}
+                  className="bouncy-btn px-7 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 border-b-4 border-amber-600 text-slate-950 font-display font-bold text-lg inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <RotateCcw className="w-5 h-5" />
+                  <span>Mulai Ulang (Janji Gak Kabur Lagi!)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundFX.playPop();
+                    downloadStudentResultCSV(
+                      latestRecord ?? buildCurrentRecord('DISKUALIFIKASI', violations)
+                    );
+                  }}
+                  className="bouncy-btn px-5 py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 border-b-4 border-emerald-600 text-slate-950 font-display font-bold text-base inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <FileSpreadsheet className="w-5 h-5" />
+                  <span>Unduh Berita Acara (.CSV)</span>
+                </button>
+              </div>
             </div>
           )}
         </div>

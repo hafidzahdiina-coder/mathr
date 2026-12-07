@@ -322,6 +322,8 @@
           </div>
         </div>
       </div>
+
+      <div id="history-panel" class="card hidden" style="margin-top:22px;border-color:#BAE6FD;"></div>
     </section>
 
     <!-- SCREEN: EXAM -->
@@ -847,6 +849,125 @@
       requestAnimationFrame(frame);
     }
 
+    const STORAGE_KEY = 'psas_matematika_x_history_v1';
+    function csvCell(v) {
+      const s = String(v ?? '');
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+    function downloadCSV(filename, rows) {
+      const csv = rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    function getHistory() {
+      try { const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); return Array.isArray(d) ? d : []; } catch { return []; }
+    }
+    function saveHistory(rec) {
+      const list = [rec, ...getHistory()].slice(0, 200);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
+      return list;
+    }
+    function buildRecord(statusOverride) {
+      let earned = 0;
+      const details = state.questions.map((q, i) => {
+        const p = state.answers[q.uid] || [];
+        const pTxt = p.length ? p.map(id => (q.opts.find(o => o[0] === id) || [id, id])[1]).join(' | ') : '(Kosong)';
+        const cTxt = q.ans.map(id => (q.opts.find(o => o[0] === id) || [id, id])[1]).join(' | ');
+        let st = 'Salah';
+        if (!p.length) st = 'Kosong';
+        else if (q.type === 'pg_kompleks') {
+          const wrong = p.some(x => !q.ans.includes(x));
+          if (!wrong) {
+            const hits = p.filter(x => q.ans.includes(x)).length;
+            earned += hits / q.ans.length;
+            st = hits === q.ans.length ? 'Benar' : 'Sebagian';
+          }
+        } else if (p[0] === q.ans[0]) {
+          earned += 1;
+          st = 'Benar';
+        }
+        return { no: i + 1, track: TRACK_NAMES[q.track], pdf: q.num, topic: q.topic, student: pTxt, correct: cTxt, status: st };
+      });
+      const score = statusOverride ? 0 : Math.round((earned / state.questions.length) * 100);
+      const pName = (PRESETS.find(x => x.id === state.presetId) || PRESETS[0]).title;
+      const dateStr = new Intl.DateTimeFormat('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }).format(new Date());
+      return {
+        id: Date.now(),
+        dateFormatted: dateStr,
+        studentName: state.name,
+        presetTitle: pName,
+        score,
+        earnedPoints: statusOverride ? 0 : Number(earned.toFixed(2)),
+        totalQuestions: state.questions.length,
+        status: statusOverride || (score >= 78 ? 'LULUS' : 'BELUM LULUS'),
+        violations: state.violations,
+        attemptCount: 1,
+        durationUsedSec: Math.max(0, state.questions.length * 120 - state.secondsLeft),
+        details
+      };
+    }
+    function exportStudentCSV(rec) {
+      const slug = (rec.studentName || 'siswa').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'siswa';
+      downloadCSV(`hasil-ujian-${slug}.csv`, [
+        ['LAPORAN HASIL UJIAN MATEMATIKA KELAS X'],
+        ['Nama Siswa', rec.studentName],
+        ['Paket Ujian', rec.presetTitle],
+        ['Tanggal & Waktu', rec.dateFormatted],
+        ['Skor Akhir (0-100)', rec.score],
+        ['Poin', `${rec.earnedPoints} / ${rec.totalQuestions}`],
+        ['Status (KKM 78)', rec.status],
+        ['Pelanggaran', `${rec.violations}/3`],
+        [],
+        ['No', 'Kurikulum', 'No PDF', 'Topik', 'Jawaban Siswa', 'Kunci Benar', 'Status'],
+        ...rec.details.map(d => [d.no, d.track, d.pdf, d.topic, d.student, d.correct, d.status])
+      ]);
+    }
+    function exportAllCSV() {
+      const list = getHistory();
+      downloadCSV(`rekap-nilai-siswa-${new Date().toISOString().slice(0,10)}.csv`, [
+        ['No', 'Tanggal', 'Nama Siswa', 'Paket Ujian', 'Skor', 'Poin', 'Total Soal', 'Status', 'Pelanggaran'],
+        ...list.map((r, i) => [i + 1, r.dateFormatted, r.studentName, r.presetTitle, r.score, r.earnedPoints, r.totalQuestions, r.status, `${r.violations}/3`])
+      ]);
+    }
+    function renderHistoryPanel() {
+      const list = getHistory();
+      const el = $('history-panel');
+      if (!list.length) { el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      el.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;font-size:1.2rem;">📊 Rekap Hasil Siswa (${list.length} Catatan)</h2>
+            <div style="font-size:0.78rem;color:#64748B;">Tersimpan otomatis di browser ini dan siap diunduh ke Excel (.CSV).</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="btn-export-all" class="btn btn-mint" type="button" style="padding:9px 14px;font-size:0.85rem;">📥 Unduh Semua Hasil (.CSV)</button>
+            <button id="btn-clear-hist" class="btn btn-soft" type="button" style="padding:9px 12px;font-size:0.85rem;">🗑️</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.86rem;text-align:left;">
+            <thead><tr style="border-bottom:2px solid #F1F5F9;color:#64748B;font-size:0.78rem;">
+              <th style="padding:8px 6px;">Siswa</th><th style="padding:8px 6px;">Paket</th><th style="padding:8px 6px;">Skor</th><th style="padding:8px 6px;">Status</th><th style="padding:8px 6px;">Tanggal</th>
+            </tr></thead>
+            <tbody>${list.slice(0,10).map(r => `<tr style="border-bottom:1px solid #F1F5F9;">
+              <td style="padding:8px 6px;font-weight:700;">${r.studentName}</td>
+              <td style="padding:8px 6px;color:#475569;">${r.presetTitle}</td>
+              <td class="mono" style="padding:8px 6px;font-weight:700;">${r.score}/100</td>
+              <td style="padding:8px 6px;font-weight:700;color:${r.status==='LULUS'?'#047857':r.status==='DISKUALIFIKASI'?'#BE123C':'#B45309'};">${r.status}</td>
+              <td style="padding:8px 6px;color:#64748B;">${r.dateFormatted}</td>
+            </tr>`).join('')}</tbody>
+          </table>
+        </div>
+      `;
+      $('btn-export-all').onclick = () => { Sound.pop(); exportAllCSV(); };
+      $('btn-clear-hist').onclick = () => { localStorage.removeItem(STORAGE_KEY); renderHistoryPanel(); };
+    }
+
     function finishExam() {
       clearInterval(state.timerId);
       exitFS();
@@ -854,19 +975,11 @@
       $('modal-warning').classList.add('hidden');
       showScreen('result');
 
-      let earned = 0;
-      state.questions.forEach(q => {
-        const p = state.answers[q.uid] || [];
-        if (q.type === 'pg_kompleks') {
-          const wrong = p.some(x => !q.ans.includes(x));
-          if (!wrong && p.length > 0) earned += p.filter(x => q.ans.includes(x)).length / q.ans.length;
-        } else if (p.length === 1 && p[0] === q.ans[0]) {
-          earned += 1;
-        }
-      });
-      const score = Math.round((earned / state.questions.length) * 100);
+      const rec = buildRecord();
+      saveHistory(rec);
+      const score = rec.score;
       const today = new Intl.DateTimeFormat('id-ID', { day:'numeric', month:'long', year:'numeric' }).format(new Date());
-      const pName = (PRESETS.find(x => x.id === state.presetId) || PRESETS[0]).title;
+      const pName = rec.presetTitle;
 
       if (score >= 78) {
         Sound.victory();
@@ -893,9 +1006,11 @@
           </div>
           <div class="no-print" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px;">
             <button class="btn btn-sky" onclick="window.print()">🖨️ Cetak Sertifikat</button>
+            <button id="btn-dl-csv-pass" class="btn btn-mint" type="button">📥 Unduh Hasil Siswa (.CSV)</button>
             <button class="btn btn-primary" onclick="location.reload()">🏠 Kembali ke Beranda</button>
           </div>
         `;
+        $('btn-dl-csv-pass').onclick = () => { Sound.pop(); exportStudentCSV(rec); };
       } else {
         Sound.sad();
         $('screen-result').innerHTML = `
@@ -904,12 +1019,18 @@
             <div class="mono" style="margin-top:14px;font-weight:700;color:#E11D48;">SKOR KAMU: ${score} / 100 · TARGET KKM: 78</div>
             <h1 style="font-size:1.85rem;margin:10px 0;">Waduh, nilaimu ${score}. Kurang dikit lagi padahal KKM-nya 78! Yuk jangan nyerah, coba lagi sampai tembus! 😂</h1>
             <p style="max-width:540px;margin:0 auto 22px;color:#475569;">Biar makin jago (dan nggak sekadar hafalin posisi A/B/C/D), urutan soal &amp; opsi jawaban bakal diacak ulang ya!</p>
-            <button id="btn-retry-shuffle" class="btn btn-primary" style="font-size:1.1rem;padding:15px 28px;">
-              🔄 Kerjakan Ulang (Demi Harga Diri!)
-            </button>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+              <button id="btn-retry-shuffle" class="btn btn-primary" style="font-size:1.05rem;padding:14px 24px;">
+                🔄 Kerjakan Ulang (Demi Harga Diri!)
+              </button>
+              <button id="btn-dl-csv-fail" class="btn btn-mint" style="font-size:1rem;padding:14px 20px;">
+                📥 Unduh Hasil Siswa (.CSV)
+              </button>
+            </div>
           </div>
         `;
         $('btn-retry-shuffle').onclick = () => startExam(true);
+        $('btn-dl-csv-fail').onclick = () => { Sound.pop(); exportStudentCSV(rec); };
       }
     }
 
@@ -927,16 +1048,22 @@
         state.modalOpen = false;
         $('modal-warning').classList.add('hidden');
         Sound.sad();
+        const dqRec = buildRecord('DISKUALIFIKASI');
+        saveHistory(dqRec);
         showScreen('disqualified');
         $('screen-disqualified').innerHTML = `
           <div class="card" style="background:#FFF1F2;border:4px solid #FDA4AF;text-align:center;padding:38px 24px;max-width:620px;margin:0 auto;">
             ${mascotSVG('crying', 'Sirene bunyi terus! Kamu diangkut mobil patroli! 🚓', 110)}
             <h1 style="color:#9F1239;font-size:2rem;margin:16px 0 10px;">DISKUALIFIKASI KARENA KEBANYAKAN JALAN-JALAN! 🚓</h1>
             <p style="color:#334155;margin:0 0 22px;">Aduh ${state.name}, kamu keluar tab/layar lebih dari 3 kali nih. Ujian otomatis dihentikan!</p>
-            <button id="btn-dq-retry" class="btn btn-primary" style="font-size:1.05rem;">🔄 Mulai Ulang (Janji Gak Kabur!)</button>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+              <button id="btn-dq-retry" class="btn btn-primary" style="font-size:1.05rem;">🔄 Mulai Ulang (Janji Gak Kabur!)</button>
+              <button id="btn-dl-csv-dq" class="btn btn-mint" style="font-size:1rem;">📥 Unduh Berita Acara (.CSV)</button>
+            </div>
           </div>
         `;
         $('btn-dq-retry').onclick = () => startExam(true);
+        $('btn-dl-csv-dq').onclick = () => { Sound.pop(); exportStudentCSV(dqRec); };
       } else {
         Sound.siren();
         state.modalOpen = true;
@@ -1012,6 +1139,7 @@
     // Init
     $('welcome-mascot').innerHTML = mascotSVG('happy', 'Jangan coba lirik tab sebelah, aku awasin lho! 👀', 105);
     renderPresets();
+    renderHistoryPanel();
   </script>
 </body>
 </html>
