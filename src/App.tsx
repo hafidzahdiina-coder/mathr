@@ -6,7 +6,7 @@ import {
   ChevronRight,
   Clock,
   Download,
-  FileSpreadsheet,
+  FileText,
   Maximize2,
   Printer,
   RotateCcw,
@@ -21,6 +21,8 @@ import {
   ALL_PDF_QUESTIONS,
   EXAM_PRESETS,
   ExamPresetId,
+  getQuestionsForPreset,
+  PresetCategory,
   QuestionItem,
   shuffleArray,
 } from './data/questions';
@@ -31,8 +33,9 @@ import { ConfettiCanvas } from './components/ConfettiCanvas';
 import { soundFX } from './utils/sound';
 import {
   clearResultHistory,
-  downloadAllStudentsCSV,
-  downloadStudentResultCSV,
+  downloadAllStudentsHTML,
+  downloadStudentResultHTML,
+  formatDuration,
   loadResultHistory,
   saveResultToHistory,
   StudentQuestionDetail,
@@ -56,28 +59,7 @@ const TRACK_LABELS: Record<QuestionItem['track'], string> = {
 };
 
 function prepareQuestions(presetId: ExamPresetId, shouldShuffle: boolean): ActiveQuestion[] {
-  const base =
-    presetId === 'gabungan_15'
-      ? ALL_PDF_QUESTIONS.filter((q) => q.featuredIn15)
-      : presetId === 'akademik_15'
-      ? ALL_PDF_QUESTIONS.filter(
-          (q) =>
-            q.track === 'akademik' &&
-            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16, 17].includes(q.pdfNumber)
-        )
-      : presetId === 'cambridge_15'
-      ? ALL_PDF_QUESTIONS.filter(
-          (q) =>
-            q.track === 'cambridge' &&
-            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 16, 17].includes(q.pdfNumber)
-        )
-      : presetId === 'timur_tengah_15'
-      ? ALL_PDF_QUESTIONS.filter(
-          (q) =>
-            q.track === 'timur_tengah' &&
-            [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 15, 16, 17].includes(q.pdfNumber)
-        )
-      : [...ALL_PDF_QUESTIONS];
+  const base = getQuestionsForPreset(presetId);
 
   const ordered = shouldShuffle ? shuffleArray(base) : base;
 
@@ -97,6 +79,7 @@ export default function App() {
   const [phase, setPhase] = useState<Phase>('welcome');
   const [studentName, setStudentName] = useState('');
   const [nameError, setNameError] = useState('');
+  const [presetTab, setPresetTab] = useState<PresetCategory>('ujian_psas');
   const [selectedPreset, setSelectedPreset] = useState<ExamPresetId>('gabungan_15');
   const [questions, setQuestions] = useState<ActiveQuestion[]>(() =>
     prepareQuestions('gabungan_15', false)
@@ -110,11 +93,11 @@ export default function App() {
   const [limitHint, setLimitHint] = useState('');
   const [muted, setMuted] = useState(false);
   const [attemptCount, setAttemptCount] = useState(1);
-  const [showReview, setShowReview] = useState(false);
   const [resultHistory, setResultHistory] = useState<StudentResultRecord[]>(() =>
     loadResultHistory()
   );
   const [latestRecord, setLatestRecord] = useState<StudentResultRecord | null>(null);
+  const [viewingRecord, setViewingRecord] = useState<StudentResultRecord | null>(null);
 
   const lastViolationAtRef = useRef(0);
   const graceUntilRef = useRef(0);
@@ -225,6 +208,7 @@ export default function App() {
           trackLabel: TRACK_LABELS[q.track],
           pdfNumber: q.pdfNumber,
           topic: q.topic,
+          prompt: q.prompt,
           studentAnswer: pickedText,
           correctAnswer: correctText,
           status,
@@ -397,7 +381,7 @@ export default function App() {
     setAnswers({});
     setViolations(0);
     setShowWarningModal(false);
-    setShowReview(false);
+    setViewingRecord(null);
     setLimitHint('');
     setSecondsLeft(prepared.length * 2 * 60);
     wasFullscreenRef.current = false;
@@ -591,10 +575,55 @@ export default function App() {
 
                   <div>
                     <div className="font-display font-bold text-base text-slate-900 mb-2.5">
-                      2. Pilih Tipe Soal Kelas 10
+                      2. Pilih Mode &amp; Tipe Soal Kelas 10
                     </div>
+
+                    {/* Separated Tabs: Ujian PSAS vs Latihan Per Materi */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl border-2 border-slate-200 mb-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundFX.playPop();
+                          setPresetTab('ujian_psas');
+                          const firstPsas = EXAM_PRESETS.find((p) => p.category === 'ujian_psas');
+                          if (firstPsas) setSelectedPreset(firstPsas.id);
+                        }}
+                        className={`py-2.5 px-3 rounded-xl font-display font-bold text-sm transition-all cursor-pointer ${
+                          presetTab === 'ujian_psas'
+                            ? 'bg-white text-slate-900 shadow-xs border-2 border-amber-300'
+                            : 'text-slate-600 hover:text-slate-900 border-2 border-transparent'
+                        }`}
+                      >
+                        📝 Ujian PSAS (Kurikulum)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundFX.playPop();
+                          setPresetTab('latihan_materi');
+                          const firstMateri = EXAM_PRESETS.find(
+                            (p) => p.category === 'latihan_materi'
+                          );
+                          if (firstMateri) setSelectedPreset(firstMateri.id);
+                        }}
+                        className={`py-2.5 px-3 rounded-xl font-display font-bold text-sm transition-all cursor-pointer ${
+                          presetTab === 'latihan_materi'
+                            ? 'bg-white text-emerald-900 shadow-xs border-2 border-emerald-300'
+                            : 'text-slate-600 hover:text-slate-900 border-2 border-transparent'
+                        }`}
+                      >
+                        📚 Tugas Tambahan Per Materi
+                      </button>
+                    </div>
+
+                    {presetTab === 'latihan_materi' && (
+                      <div className="mb-3 px-4 py-3 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-xs sm:text-sm text-emerald-950 leading-relaxed">
+                        <strong>Mode Pelengkap Nilai Tugas:</strong> Pilih materi yang masih kurang nilainya di bawah ini. Tiap materi berisi <strong>10 soal latihan terfokus</strong> (PG, PG Kompleks &amp; Benar/Salah) dengan KKM 78!
+                      </div>
+                    )}
+
                     <div className="space-y-2.5">
-                      {EXAM_PRESETS.map((preset) => {
+                      {EXAM_PRESETS.filter((p) => p.category === presetTab).map((preset) => {
                         const active = selectedPreset === preset.id;
                         return (
                           <button
@@ -631,7 +660,11 @@ export default function App() {
                     className="bouncy-btn w-full py-4 px-6 rounded-2xl bg-amber-400 hover:bg-amber-300 border-b-4 border-amber-600 text-slate-900 font-display font-bold text-lg flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Maximize2 className="w-5 h-5" />
-                    <span>Mulai Ujian (Gas Pol Layar Penuh!)</span>
+                    <span>
+                      {presetTab === 'latihan_materi'
+                        ? 'Mulai Tugas Tambahan (Layar Penuh!)'
+                        : 'Mulai Ujian (Gas Pol Layar Penuh!)'}
+                    </span>
                   </button>
                 </div>
 
@@ -653,10 +686,10 @@ export default function App() {
                   <div className="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-5 space-y-2">
                     <h2 className="font-display font-bold text-lg text-emerald-900 flex items-center gap-2">
                       <Sparkles className="w-5 h-5 text-emerald-600" />
-                      <span>Isi Bank Soal PDF Lengkap</span>
+                      <span>Isi Bank Soal &amp; Tugas Tambahan</span>
                     </h2>
                     <p className="text-sm text-slate-700 leading-relaxed">
-                      Total <strong>{ALL_PDF_QUESTIONS.length} soal</strong> dari ketiga naskah PSAS Matematika Kelas 10 (Akademik, Cambridge, Timur Tengah) lengkap dengan grafik SVG & kunci rubrik resmi sudah tertanam rapi di aplikasi ini!
+                      Tersedia <strong>{ALL_PDF_QUESTIONS.length} soal PSAS</strong> (Akademik, Cambridge, Timur Tengah) serta <strong>6 paket latihan terpisah per materi</strong> untuk melengkapi nilai tugas siswa yang masih kurang!
                     </p>
                   </div>
                 </div>
@@ -667,11 +700,11 @@ export default function App() {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h2 className="font-display font-bold text-xl text-slate-900 flex items-center gap-2">
-                        <FileSpreadsheet className="w-5 h-5 text-sky-600" />
+                        <FileText className="w-5 h-5 text-sky-600" />
                         <span>Rekap Hasil Siswa ({resultHistory.length} Catatan)</span>
                       </h2>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        Otomatis tersimpan di browser ini dan bisa langsung diunduh ke format Excel (.CSV).
+                        Hasil lengkap tersimpan otomatis di halaman ini dan bisa diunduh dalam bentuk halaman web (.HTML) atau dicetak PDF.
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -679,12 +712,12 @@ export default function App() {
                         type="button"
                         onClick={() => {
                           soundFX.playPop();
-                          downloadAllStudentsCSV(resultHistory);
+                          downloadAllStudentsHTML(resultHistory);
                         }}
                         className="bouncy-btn px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 border-b-3 border-emerald-600 text-slate-950 font-display font-bold text-sm inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Download className="w-4 h-4" />
-                        <span>Unduh Semua Hasil (.CSV)</span>
+                        <span>Unduh Rekap 1 Halaman (.HTML)</span>
                       </button>
                       <button
                         type="button"
@@ -710,7 +743,7 @@ export default function App() {
                           <th className="py-2 pr-3">Skor</th>
                           <th className="py-2 pr-3">Status</th>
                           <th className="py-2 pr-3">Tanggal</th>
-                          <th className="py-2 text-right">Aksi</th>
+                          <th className="py-2 text-right">Halaman Hasil</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -737,13 +770,24 @@ export default function App() {
                             <td className="py-2.5 pr-3 text-xs text-slate-500 whitespace-nowrap">
                               {rec.dateFormatted}
                             </td>
-                            <td className="py-2.5 text-right">
+                            <td className="py-2.5 text-right space-x-3 whitespace-nowrap">
                               <button
                                 type="button"
-                                onClick={() => downloadStudentResultCSV(rec)}
-                                className="text-xs font-bold text-sky-700 hover:underline cursor-pointer whitespace-nowrap"
+                                onClick={() => {
+                                  soundFX.playPop();
+                                  setViewingRecord(rec);
+                                  setPhase('result');
+                                }}
+                                className="text-xs font-bold text-sky-700 hover:underline cursor-pointer"
                               >
-                                Unduh CSV
+                                Buka Hasil
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => downloadStudentResultHTML(rec)}
+                                className="text-xs font-bold text-emerald-700 hover:underline cursor-pointer"
+                              >
+                                Unduh HTML
                               </button>
                             </td>
                           </tr>
@@ -940,283 +984,331 @@ export default function App() {
             </div>
           )}
 
-          {/* ==================== PHASE 3: RESULT ==================== */}
-          {phase === 'result' && (
-            <div className="animate-pop space-y-8">
-              <ConfettiCanvas active={passed} />
+          {/* ==================== PHASE 3: RESULT (1 HALAMAN LENGKAP) ==================== */}
+          {phase === 'result' && (() => {
+            const activeRec = viewingRecord ?? latestRecord ?? buildCurrentRecord();
+            const recScore = activeRec.score;
+            const recPassed = recScore >= KKM && activeRec.status !== 'DISKUALIFIKASI';
+            const benarCount = activeRec.details.filter((d) => d.status === 'Benar').length;
+            const sebagianCount = activeRec.details.filter((d) => d.status === 'Sebagian').length;
+            const salahCount = activeRec.details.filter((d) => d.status === 'Salah').length;
+            const kosongCount = activeRec.details.filter((d) => d.status === 'Kosong').length;
 
-              {passed ? (
-                /* LULUS >= 78 */
-                <div className="space-y-6">
-                  <div className="no-print bg-gradient-to-br from-emerald-50 via-amber-50 to-sky-50 border-3 border-emerald-300 rounded-3xl p-6 sm:p-8 text-center space-y-4">
-                    <div className="flex justify-center">
-                      <Mascot
-                        mood="party"
-                        size="lg"
-                        caption="Aseeeek! Kucing Mochi ikut joget dangdut!"
-                      />
-                    </div>
-                    <h1 className="font-display text-3xl sm:text-4xl font-bold text-emerald-900">
-                      GOKIL! Nilaimu {score}! Otakmu memang encer bagaikan air es! 🥳🎉
-                    </h1>
-                    <p className="text-slate-700 text-sm sm:text-base max-w-xl mx-auto">
-                      Mantap betul, {studentName}! Kamu berhasil menembus KKM {KKM} dengan skor{' '}
-                      <strong className="font-mono-num">{score}/100</strong> ({earnedPoints} dari{' '}
-                      {questions.length} poin penuh). Ini dia sertifikat kece buat dipamerin!
-                    </p>
-                  </div>
+            return (
+              <div className="animate-pop space-y-6">
+                <ConfettiCanvas active={recPassed && !viewingRecord} />
 
-                  {/* Graduation Certificate Card */}
-                  <div className="bg-white border-4 border-amber-300 rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
-                    <div className="border-2 border-dashed border-sky-300 rounded-2xl p-6 sm:p-8 text-center space-y-5 bg-gradient-to-b from-amber-50/40 to-white">
+                {recPassed ? (
+                  <div className="space-y-6">
+                    <div className="no-print bg-gradient-to-br from-emerald-50 via-amber-50 to-sky-50 border-3 border-emerald-300 rounded-3xl p-6 sm:p-8 text-center space-y-4">
                       <div className="flex justify-center">
-                        <div className="w-16 h-16 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-amber-600">
-                          <Award className="w-9 h-9" />
-                        </div>
+                        <Mascot
+                          mood="party"
+                          size="lg"
+                          caption="Aseeeek! Kucing Mochi ikut joget dangdut!"
+                        />
                       </div>
-                      <div className="space-y-1">
-                        <div className="text-xs font-bold tracking-widest uppercase text-sky-700">
-                          Sertifikat Kelulusan Resmi Anti-Nyontek
-                        </div>
-                        <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-                          Sertifikat Juara Matematika Kelas X
-                        </h2>
-                      </div>
-
-                      <div className="py-2">
-                        <div className="text-sm text-slate-500">Diberikan dengan penuh hormat kepada:</div>
-                        <div className="font-display text-2xl sm:text-4xl font-bold text-pink-600 mt-1">
-                          {studentName}
-                        </div>
-                      </div>
-
-                      <p className="text-sm sm:text-base text-slate-700 max-w-lg mx-auto">
-                        Telah menaklukkan <strong>{activePresetObj.title}</strong> dengan penuh kejujuran
-                        (pelanggaran: {violations}/{MAX_VIOLATIONS}) dan meraih predikat{' '}
-                        <strong>{score >= 90 ? 'Sangat Jenius (Cum Laude!)' : 'Lulus KKM Dengan Keren'}</strong>.
+                      <h1 className="font-display text-3xl sm:text-4xl font-bold text-emerald-900">
+                        GOKIL! Nilaimu {recScore}! Otakmu memang encer bagaikan air es! 🥳🎉
+                      </h1>
+                      <p className="text-slate-700 text-sm sm:text-base max-w-xl mx-auto">
+                        Mantap betul, {activeRec.studentName}! Kamu berhasil menembus KKM {KKM} dengan skor{' '}
+                        <strong className="font-mono-num">{recScore}/100</strong> ({activeRec.earnedPoints} dari{' '}
+                        {activeRec.totalQuestions} poin penuh). Semua hasil &amp; pembahasan ada lengkap di satu halaman ini!
                       </p>
+                    </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-lg mx-auto pt-3 border-t border-slate-200 text-sm">
-                        <div>
-                          <div className="text-xs text-slate-500">Skor Akhir</div>
-                          <div className="font-display font-bold text-2xl text-emerald-700 font-mono-num">
-                            {score} / 100
+                    {/* Graduation Certificate Card */}
+                    <div className="bg-white border-4 border-amber-300 rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
+                      <div className="border-2 border-dashed border-sky-300 rounded-2xl p-6 sm:p-8 text-center space-y-5 bg-gradient-to-b from-amber-50/40 to-white">
+                        <div className="flex justify-center">
+                          <div className="w-16 h-16 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-amber-600">
+                            <Award className="w-9 h-9" />
                           </div>
                         </div>
-                        <div>
-                          <div className="text-xs text-slate-500">Tanggal Ujian</div>
-                          <div className="font-bold text-slate-800 mt-1">{formattedDate}</div>
+                        <div className="space-y-1">
+                          <div className="text-xs font-bold tracking-widest uppercase text-sky-700">
+                            Sertifikat Kelulusan Resmi Anti-Nyontek
+                          </div>
+                          <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+                            Sertifikat Juara Matematika Kelas X
+                          </h2>
                         </div>
-                        <div>
-                          <div className="text-xs text-slate-500">Pengesahan</div>
-                          <div className="font-bold text-slate-800 mt-1">Kucing Mochi 🐾</div>
+
+                        <div className="py-2">
+                          <div className="text-sm text-slate-500">Diberikan dengan penuh hormat kepada:</div>
+                          <div className="font-display text-2xl sm:text-4xl font-bold text-pink-600 mt-1">
+                            {activeRec.studentName}
+                          </div>
+                        </div>
+
+                        <p className="text-sm sm:text-base text-slate-700 max-w-lg mx-auto">
+                          Telah menaklukkan <strong>{activeRec.presetTitle}</strong> dengan penuh kejujuran
+                          (pelanggaran: {activeRec.violations}/{MAX_VIOLATIONS}) dan meraih predikat{' '}
+                          <strong>{recScore >= 90 ? 'Sangat Jenius (Cum Laude!)' : 'Lulus KKM Dengan Keren'}</strong>.
+                        </p>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-lg mx-auto pt-3 border-t border-slate-200 text-sm">
+                          <div>
+                            <div className="text-xs text-slate-500">Skor Akhir</div>
+                            <div className="font-display font-bold text-2xl text-emerald-700 font-mono-num">
+                              {recScore} / 100
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-xs text-slate-500">Tanggal Ujian</div>
+                            <div className="font-bold text-slate-800 mt-1">{activeRec.dateFormatted || formattedDate}</div>
+                          </div>
+                          <div>
+                            <div className="text-xs text-slate-500">Pengesahan</div>
+                            <div className="font-bold text-slate-800 mt-1">Kucing Mochi 🐾</div>
+                          </div>
                         </div>
                       </div>
                     </div>
+                  </div>
+                ) : (
+                  <div className="bg-gradient-to-br from-rose-50 via-amber-50 to-sky-50 border-3 border-rose-200 rounded-3xl p-6 sm:p-10 text-center space-y-6">
+                    <div className="flex justify-center">
+                      <Mascot
+                        mood="crying"
+                        size="lg"
+                        caption="Huaaa jangan sedih, Mochi temenin ngulang ya! 😿"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="text-sm font-bold text-rose-600 font-mono-num">
+                        SKOR KAMU: {recScore} / 100 · TARGET KKM: {KKM} · STATUS: {activeRec.status}
+                      </div>
+                      <h1 className="font-display text-2xl sm:text-4xl font-bold text-slate-900">
+                        {activeRec.status === 'DISKUALIFIKASI'
+                          ? 'DISKUALIFIKASI KARENA KEBANYAKAN JALAN-JALAN! 🚓'
+                          : `Waduh, nilaimu ${recScore}. Kurang dikit lagi padahal KKM-nya 78! Yuk jangan nyerah, coba lagi sampai tembus! 😂`}
+                      </h1>
+                      <p className="text-slate-600 text-sm sm:text-base max-w-xl mx-auto">
+                        Tenang {activeRec.studentName}, kegagalan itu cuma kemenangan yang ketunda sebentar!
+                        Cek rincian jawabanmu langsung di bawah ini, lalu klik tombol ulang supaya soal &amp; opsi A-E diacak baru!
+                      </p>
+                    </div>
+
+                    {!viewingRecord && (
+                      <div className="no-print flex flex-wrap items-center justify-center gap-3 pt-2">
+                        <button
+                          type="button"
+                          onClick={handleRetryShuffled}
+                          className="bouncy-btn px-7 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 border-b-4 border-amber-600 text-slate-950 font-display font-bold text-lg flex items-center gap-2 cursor-pointer"
+                        >
+                          <RotateCcw className="w-5 h-5" />
+                          <span>Kerjakan Ulang (Demi Harga Diri!)</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Action Bar */}
+                <div className="no-print flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="bouncy-btn px-5 py-3 rounded-2xl bg-sky-400 hover:bg-sky-300 border-b-4 border-sky-600 text-slate-950 font-display font-bold text-sm sm:text-base flex items-center gap-2 cursor-pointer"
+                  >
+                    <Printer className="w-5 h-5" />
+                    <span>Cetak / Simpan PDF Halaman Ini</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundFX.playPop();
+                      downloadStudentResultHTML(activeRec);
+                    }}
+                    className="bouncy-btn px-5 py-3 rounded-2xl bg-emerald-400 hover:bg-emerald-300 border-b-4 border-emerald-600 text-slate-950 font-display font-bold text-sm sm:text-base flex items-center gap-2 cursor-pointer"
+                  >
+                    <FileText className="w-5 h-5" />
+                    <span>Unduh Halaman Hasil (.HTML)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setViewingRecord(null);
+                      setPhase('welcome');
+                    }}
+                    className="bouncy-btn px-5 py-3 rounded-2xl bg-amber-300 hover:bg-amber-200 border-b-4 border-amber-500 text-slate-900 font-display font-bold text-sm sm:text-base cursor-pointer"
+                  >
+                    Kembali ke Beranda
+                  </button>
+                </div>
+
+                {/* Ringkasan & Rincian Lengkap Langsung Dalam Satu Halaman */}
+                <div className="bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
+                    <div>
+                      <h3 className="font-display font-bold text-xl sm:text-2xl text-slate-900">
+                        Laporan Lengkap Hasil Ujian — {activeRec.studentName}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                        {activeRec.presetTitle} · {activeRec.dateFormatted} · Percobaan ke-{activeRec.attemptCount}
+                      </p>
+                    </div>
+                    <div
+                      className={`px-4 py-1.5 rounded-xl border-2 text-xs sm:text-sm font-bold ${
+                        recPassed
+                          ? 'bg-emerald-100 border-emerald-300 text-emerald-900'
+                          : 'bg-rose-100 border-rose-300 text-rose-900'
+                      }`}
+                    >
+                      {activeRec.status} (KKM {KKM})
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                      <div className="text-xs text-slate-500">Skor Akhir</div>
+                      <div className="font-display font-bold text-2xl text-slate-900 font-mono-num">
+                        {recScore}/100
+                      </div>
+                    </div>
+                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                      <div className="text-xs text-slate-500">Poin Total</div>
+                      <div className="font-display font-bold text-xl text-slate-900 font-mono-num">
+                        {activeRec.earnedPoints}/{activeRec.totalQuestions}
+                      </div>
+                    </div>
+                    <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+                      <div className="text-xs text-emerald-700">Benar Sempurna</div>
+                      <div className="font-display font-bold text-2xl text-emerald-800 font-mono-num">
+                        {benarCount}{sebagianCount > 0 ? ` (+${sebagianCount})` : ''}
+                      </div>
+                    </div>
+                    <div className="bg-rose-50 border border-rose-200 rounded-2xl p-3.5">
+                      <div className="text-xs text-rose-700">Salah / Kosong</div>
+                      <div className="font-display font-bold text-2xl text-rose-800 font-mono-num">
+                        {salahCount} / {kosongCount}
+                      </div>
+                    </div>
+                    <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+                      <div className="text-xs text-amber-800">Pelanggaran</div>
+                      <div className="font-display font-bold text-2xl text-amber-900 font-mono-num">
+                        {activeRec.violations}/{MAX_VIOLATIONS}
+                      </div>
+                    </div>
+                    <div className="bg-sky-50 border border-sky-200 rounded-2xl p-3.5">
+                      <div className="text-xs text-sky-800">Durasi</div>
+                      <div className="font-bold text-sm text-sky-900 mt-1">
+                        {formatDuration(activeRec.durationUsedSec)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <h4 className="font-display font-bold text-lg text-slate-900">
+                      Rincian Jawaban &amp; Kunci Benar ({activeRec.details.length} Soal)
+                    </h4>
+                    <div className="space-y-3">
+                      {activeRec.details.map((d) => {
+                        const isPerfect = d.status === 'Benar';
+                        const isPartial = d.status === 'Sebagian';
+                        return (
+                          <div
+                            key={d.no}
+                            className={`p-4 rounded-2xl border-2 space-y-2 ${
+                              isPerfect
+                                ? 'bg-emerald-50/50 border-emerald-200'
+                                : isPartial
+                                ? 'bg-amber-50/60 border-amber-200'
+                                : 'bg-rose-50/50 border-rose-200'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                              <span className="text-slate-600">
+                                Soal {d.no} · {d.trackLabel} #{d.pdfNumber} · {d.topic}
+                              </span>
+                              <span
+                                className={
+                                  isPerfect
+                                    ? 'text-emerald-700'
+                                    : isPartial
+                                    ? 'text-amber-700'
+                                    : 'text-rose-700'
+                                }
+                              >
+                                {d.status}
+                              </span>
+                            </div>
+                            <div className="text-sm font-semibold text-slate-900">
+                              <MathText text={d.prompt} />
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 pt-1">
+                              <div>
+                                <strong>Jawaban Siswa:</strong>{' '}
+                                <MathText text={d.studentAnswer} />
+                              </div>
+                              <div className="text-emerald-800">
+                                <strong>Kunci Benar:</strong>{' '}
+                                <MathText text={d.correctAnswer} />
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* ==================== PHASE 4: DISQUALIFIED ==================== */}
+          {phase === 'disqualified' && (() => {
+            const dqRec = latestRecord ?? buildCurrentRecord('DISKUALIFIKASI', violations);
+            return (
+              <div className="animate-pop space-y-6">
+                <div className="bg-rose-50 border-4 border-rose-300 rounded-3xl p-7 sm:p-10 text-center space-y-6 max-w-3xl mx-auto">
+                  <div className="flex justify-center">
+                    <Mascot
+                      mood="crying"
+                      size="lg"
+                      caption="Waduh, sirene bunyi terus! Kamu diangkut mobil patroli! 🚓"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <div className="inline-flex items-center gap-2 text-rose-700 font-bold text-sm">
+                      <XCircle className="w-5 h-5" />
+                      <span>BATAS PELANGGARAN TERLAMPAUI ({violations}/{MAX_VIOLATIONS})</span>
+                    </div>
+                    <h1 className="font-display text-3xl sm:text-4xl font-bold text-rose-900">
+                      DISKUALIFIKASI KARENA KEBANYAKAN JALAN-JALAN! 🚓
+                    </h1>
+                    <p className="text-slate-700 text-sm sm:text-base">
+                      Aduh {studentName}, kamu keluar layar/tab lebih dari 3 kali nih. Ujian otomatis dihentikan oleh Sistem Keamanan Kucing Mochi!
+                    </p>
                   </div>
 
                   <div className="no-print flex flex-wrap items-center justify-center gap-3">
                     <button
                       type="button"
-                      onClick={() => window.print()}
-                      className="bouncy-btn px-5 py-3 rounded-2xl bg-sky-400 hover:bg-sky-300 border-b-4 border-sky-600 text-slate-950 font-display font-bold text-sm sm:text-base flex items-center gap-2 cursor-pointer"
-                    >
-                      <Printer className="w-5 h-5" />
-                      <span>Cetak / Simpan PDF Sertifikat</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundFX.playPop();
-                        downloadStudentResultCSV(latestRecord ?? buildCurrentRecord());
-                      }}
-                      className="bouncy-btn px-5 py-3 rounded-2xl bg-emerald-400 hover:bg-emerald-300 border-b-4 border-emerald-600 text-slate-950 font-display font-bold text-sm sm:text-base flex items-center gap-2 cursor-pointer"
-                    >
-                      <FileSpreadsheet className="w-5 h-5" />
-                      <span>Unduh Hasil Siswa (.CSV)</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowReview((v) => !v)}
-                      className="bouncy-btn px-5 py-3 rounded-2xl bg-pink-100 hover:bg-pink-200 border-2 border-pink-300 text-pink-900 font-display font-bold text-sm sm:text-base cursor-pointer"
-                    >
-                      {showReview ? 'Sembunyikan Pembahasan' : 'Lihat Cek Jawaban'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPhase('welcome')}
-                      className="bouncy-btn px-5 py-3 rounded-2xl bg-amber-300 hover:bg-amber-200 border-b-4 border-amber-500 text-slate-900 font-display font-bold text-sm sm:text-base cursor-pointer"
-                    >
-                      Coba Paket Lain
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                /* BELUM LULUS < 78 */
-                <div className="bg-gradient-to-br from-rose-50 via-amber-50 to-sky-50 border-3 border-rose-200 rounded-3xl p-6 sm:p-10 text-center space-y-6">
-                  <div className="flex justify-center">
-                    <Mascot
-                      mood="crying"
-                      size="lg"
-                      caption="Huaaa jangan sedih, Mochi temenin ngulang ya! 😿"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <div className="text-sm font-bold text-rose-600 font-mono-num">
-                      SKOR KAMU: {score} / 100 · TARGET KKM: {KKM}
-                    </div>
-                    <h1 className="font-display text-2xl sm:text-4xl font-bold text-slate-900">
-                      Waduh, nilaimu {score}. Kurang dikit lagi padahal KKM-nya 78! Yuk jangan nyerah, coba lagi sampai tembus! 😂
-                    </h1>
-                    <p className="text-slate-600 text-sm sm:text-base max-w-xl mx-auto">
-                      Tenang {studentName}, kegagalan itu cuma kemenangan yang ketunda sebentar!
-                      Biar makin jago (dan nggak sekadar hafalin posisi A/B/C/D), pas diulang nanti urutan soal & jawabannya bakal diacak baru ya!
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                    <button
-                      type="button"
                       onClick={handleRetryShuffled}
-                      className="bouncy-btn px-7 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 border-b-4 border-amber-600 text-slate-950 font-display font-bold text-lg flex items-center gap-2 cursor-pointer"
+                      className="bouncy-btn px-7 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 border-b-4 border-amber-600 text-slate-950 font-display font-bold text-lg inline-flex items-center gap-2 cursor-pointer"
                     >
                       <RotateCcw className="w-5 h-5" />
-                      <span>Kerjakan Ulang (Demi Harga Diri!)</span>
+                      <span>Mulai Ulang (Janji Gak Kabur Lagi!)</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => {
                         soundFX.playPop();
-                        downloadStudentResultCSV(latestRecord ?? buildCurrentRecord());
+                        downloadStudentResultHTML(dqRec);
                       }}
-                      className="bouncy-btn px-5 py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 border-b-4 border-emerald-600 text-slate-950 font-display font-bold text-sm sm:text-base flex items-center gap-2 cursor-pointer"
+                      className="bouncy-btn px-5 py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 border-b-4 border-emerald-600 text-slate-950 font-display font-bold text-base inline-flex items-center gap-2 cursor-pointer"
                     >
-                      <FileSpreadsheet className="w-5 h-5" />
-                      <span>Unduh Hasil Siswa (.CSV)</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowReview((v) => !v)}
-                      className="bouncy-btn px-5 py-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-300 text-slate-800 font-display font-bold text-sm sm:text-base cursor-pointer"
-                    >
-                      {showReview ? 'Tutup Kunci Jawaban' : 'Intip Jawaban Salah'}
+                      <FileText className="w-5 h-5" />
+                      <span>Unduh Berita Acara (.HTML)</span>
                     </button>
                   </div>
                 </div>
-              )}
-
-              {/* Answer Review Accordion */}
-              {showReview && (
-                <div className="no-print bg-white border-2 border-slate-200 rounded-3xl p-6 space-y-4">
-                  <h3 className="font-display font-bold text-xl text-slate-900">
-                    Review Jawaban ({questions.length} Soal)
-                  </h3>
-                  <div className="space-y-3">
-                    {questions.map((q, idx) => {
-                      const picked = answers[q.uid] ?? [];
-                      const isPerfect =
-                        picked.length === q.correctOptionIds.length &&
-                        q.correctOptionIds.every((id) => picked.includes(id));
-
-                      return (
-                        <div
-                          key={q.uid}
-                          className={`p-4 rounded-2xl border-2 space-y-2 ${
-                            isPerfect ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50/50 border-rose-200'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                            <span className="text-slate-600">
-                              Soal {idx + 1} · {TRACK_LABELS[q.track]} #{q.pdfNumber}
-                            </span>
-                            <span className={isPerfect ? 'text-emerald-700' : 'text-rose-700'}>
-                              {isPerfect ? 'Benar Sempurna ✓' : 'Belum Tepat ✕'}
-                            </span>
-                          </div>
-                          <div className="text-sm font-semibold text-slate-900">
-                            <MathText text={q.prompt} />
-                          </div>
-                          <div className="text-xs text-slate-700 space-y-1">
-                            <div>
-                              <strong>Jawabanmu:</strong>{' '}
-                              {picked.length === 0
-                                ? '(Kosong)'
-                                : picked
-                                    .map((id) => q.options.find((o) => o.id === id)?.text ?? id)
-                                    .map((txt, i) => (
-                                      <span key={i}>
-                                        {i > 0 ? ', ' : ''}
-                                        <MathText text={txt} />
-                                      </span>
-                                    ))}
-                            </div>
-                            <div className="text-emerald-800">
-                              <strong>Kunci Benar:</strong>{' '}
-                              {q.correctOptionIds.map((id, i) => (
-                                <span key={id}>
-                                  {i > 0 ? ', ' : ''}
-                                  <MathText text={q.options.find((o) => o.id === id)?.text ?? id} />
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ==================== PHASE 4: DISQUALIFIED ==================== */}
-          {phase === 'disqualified' && (
-            <div className="animate-pop bg-rose-50 border-4 border-rose-300 rounded-3xl p-7 sm:p-12 text-center space-y-6 max-w-2xl mx-auto">
-              <div className="flex justify-center">
-                <Mascot
-                  mood="crying"
-                  size="lg"
-                  caption="Waduh, sirene bunyi terus! Kamu diangkut mobil patroli! 🚓"
-                />
               </div>
-              <div className="space-y-3">
-                <div className="inline-flex items-center gap-2 text-rose-700 font-bold text-sm">
-                  <XCircle className="w-5 h-5" />
-                  <span>BATAS PELANGGARAN TERLAMPAUI ({violations}/{MAX_VIOLATIONS})</span>
-                </div>
-                <h1 className="font-display text-3xl sm:text-4xl font-bold text-rose-900">
-                  DISKUALIFIKASI KARENA KEBANYAKAN JALAN-JALAN! 🚓
-                </h1>
-                <p className="text-slate-700 text-sm sm:text-base">
-                  Aduh {studentName}, kamu keluar layar/tab lebih dari 3 kali nih. Ujian otomatis dihentikan oleh Sistem Keamanan Kucing Mochi!
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleRetryShuffled}
-                  className="bouncy-btn px-7 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 border-b-4 border-amber-600 text-slate-950 font-display font-bold text-lg inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <RotateCcw className="w-5 h-5" />
-                  <span>Mulai Ulang (Janji Gak Kabur Lagi!)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundFX.playPop();
-                    downloadStudentResultCSV(
-                      latestRecord ?? buildCurrentRecord('DISKUALIFIKASI', violations)
-                    );
-                  }}
-                  className="bouncy-btn px-5 py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 border-b-4 border-emerald-600 text-slate-950 font-display font-bold text-base inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <FileSpreadsheet className="w-5 h-5" />
-                  <span>Unduh Berita Acara (.CSV)</span>
-                </button>
-              </div>
-            </div>
-          )}
+            );
+          })()}
         </div>
       </main>
 

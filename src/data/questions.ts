@@ -5,7 +5,15 @@ export type ExamPresetId =
   | 'akademik_15'
   | 'cambridge_15'
   | 'timur_tengah_15'
-  | 'semua_pdf';
+  | 'semua_pdf'
+  | 'materi_eksponen'
+  | 'materi_akar'
+  | 'materi_logaritma'
+  | 'materi_notasi_ilmiah'
+  | 'materi_pertidaksamaan'
+  | 'materi_spldv_sptldv';
+
+export type PresetCategory = 'ujian_psas' | 'latihan_materi';
 
 export type GraphSpec =
   | { kind: 'line_ak7' }
@@ -42,6 +50,7 @@ export interface QuestionItem {
 
 export interface ExamPreset {
   id: ExamPresetId;
+  category: PresetCategory;
   title: string;
   subtitle: string;
   badgeText: string;
@@ -53,6 +62,7 @@ export interface ExamPreset {
 export const EXAM_PRESETS: ExamPreset[] = [
   {
     id: 'gabungan_15',
+    category: 'ujian_psas',
     title: 'Paket Komplit 15 Soal Pilihan',
     subtitle: 'Gabungan terbaik Kelas 10 Akademik, Cambridge & Timur Tengah (PG & PG Kompleks)',
     badgeText: '15 Soal · 30 Menit',
@@ -62,6 +72,7 @@ export const EXAM_PRESETS: ExamPreset[] = [
   },
   {
     id: 'akademik_15',
+    category: 'ujian_psas',
     title: 'Kelas 10 Akademik (15 Soal)',
     subtitle: '9 Pilihan Ganda + 6 Pilihan Ganda Kompleks dari PSAS X Akademik',
     badgeText: '15 Soal · 30 Menit',
@@ -71,6 +82,7 @@ export const EXAM_PRESETS: ExamPreset[] = [
   },
   {
     id: 'cambridge_15',
+    category: 'ujian_psas',
     title: 'Kelas 10 Cambridge (15 Soal)',
     subtitle: '9 Pilihan Ganda + 6 Pilihan Ganda Kompleks dari PSAS X Cambridge',
     badgeText: '15 Soal · 30 Menit',
@@ -80,6 +92,7 @@ export const EXAM_PRESETS: ExamPreset[] = [
   },
   {
     id: 'timur_tengah_15',
+    category: 'ujian_psas',
     title: 'Kelas 10 Timur Tengah (15 Soal)',
     subtitle: '8 Pilihan Ganda + 7 Pilihan Ganda Kompleks dari PSAS X Tahfizh-Middle East',
     badgeText: '15 Soal · 30 Menit',
@@ -89,12 +102,74 @@ export const EXAM_PRESETS: ExamPreset[] = [
   },
   {
     id: 'semua_pdf',
+    category: 'ujian_psas',
     title: 'Mode Maraton Semua Soal PDF',
     subtitle: 'Seluruh 75 soal (PG, PG Kompleks & Benar/Salah) dari ketiga dokumen PDF',
     badgeText: '75 Soal · 90 Menit',
     accentBg: 'bg-violet-100',
     accentBorder: 'border-violet-300',
     durationMinutes: 90,
+  },
+  // ---- LATIHAN SOAL TAMBAHAN PER MATERI (PELENGKAP NILAI TUGAS) ----
+  {
+    id: 'materi_eksponen',
+    category: 'latihan_materi',
+    title: 'Tugas Tambahan 1: Eksponen & Pangkat',
+    subtitle: 'Sifat pangkat bulat/pecahan/negatif & persamaan eksponen (5 PG, 3 PGK, 2 B/S)',
+    badgeText: '10 Soal · 20 Menit',
+    accentBg: 'bg-amber-100',
+    accentBorder: 'border-amber-300',
+    durationMinutes: 20,
+  },
+  {
+    id: 'materi_akar',
+    category: 'latihan_materi',
+    title: 'Tugas Tambahan 2: Bentuk Akar & Rasionalisasi',
+    subtitle: 'Operasi aljabar akar, penyederhanaan & merasionalkan penyebut (5 PG, 3 PGK, 2 B/S)',
+    badgeText: '10 Soal · 20 Menit',
+    accentBg: 'bg-sky-100',
+    accentBorder: 'border-sky-300',
+    durationMinutes: 20,
+  },
+  {
+    id: 'materi_logaritma',
+    category: 'latihan_materi',
+    title: 'Tugas Tambahan 3: Logaritma & Sifatnya',
+    subtitle: 'Operasi logaritma, perubahan basis & persamaan logaritma (4 PG, 3 PGK, 3 B/S)',
+    badgeText: '10 Soal · 20 Menit',
+    accentBg: 'bg-pink-100',
+    accentBorder: 'border-pink-300',
+    durationMinutes: 20,
+  },
+  {
+    id: 'materi_notasi_ilmiah',
+    category: 'latihan_materi',
+    title: 'Tugas Tambahan 4: Notasi Ilmiah (Bentuk Baku)',
+    subtitle: 'Penulisan bentuk baku, konversi desimal & soal cerita sains (5 PG, 3 PGK, 2 B/S)',
+    badgeText: '10 Soal · 20 Menit',
+    accentBg: 'bg-emerald-100',
+    accentBorder: 'border-emerald-300',
+    durationMinutes: 20,
+  },
+  {
+    id: 'materi_pertidaksamaan',
+    category: 'latihan_materi',
+    title: 'Tugas Tambahan 5: Pertidaksamaan & Garis Bilangan',
+    subtitle: 'Interval pertidaksamaan majemuk, garis bilangan & himpunan bulat (3 PG, 4 PGK, 3 B/S)',
+    badgeText: '10 Soal · 20 Menit',
+    accentBg: 'bg-violet-100',
+    accentBorder: 'border-violet-300',
+    durationMinutes: 20,
+  },
+  {
+    id: 'materi_spldv_sptldv',
+    category: 'latihan_materi',
+    title: 'Tugas Tambahan 6: Persamaan Garis, SPLDV & SPtLDV',
+    subtitle: 'Grafik garis, daerah penyelesaian pertidaksamaan & program linear (5 PG, 2 PGK, 3 B/S)',
+    badgeText: '10 Soal · 20 Menit',
+    accentBg: 'bg-orange-100',
+    accentBorder: 'border-orange-300',
+    durationMinutes: 20,
   },
 ];
 
@@ -1354,6 +1429,249 @@ export const ALL_PDF_QUESTIONS: QuestionItem[] = [
   },
 ];
 
+// ============================================================================
+// SOAL LATIHAN TAMBAHAN PER MATERI (PELENGKAP NILAI TUGAS YANG KURANG)
+// ============================================================================
+export const EXTRA_TOPIC_QUESTIONS: QuestionItem[] = [
+  {
+    uid: 'lat-akar-1',
+    track: 'akademik',
+    pdfNumber: 1,
+    type: 'pg',
+    selectCount: 1,
+    topic: 'Bentuk Akar (Tugas Tambahan)',
+    prompt: 'Hasil dari 3\\sqrt{18} - 2\\sqrt{8} + \\sqrt{50} adalah … .',
+    options: [
+      { id: 'A', text: '6\\sqrt{2}' },
+      { id: 'B', text: '8\\sqrt{2}' },
+      { id: 'C', text: '10\\sqrt{2}' },
+      { id: 'D', text: '12\\sqrt{2}' },
+      { id: 'E', text: '10\\sqrt{6}' },
+    ],
+    correctOptionIds: ['C'],
+  },
+  {
+    uid: 'lat-akar-2',
+    track: 'akademik',
+    pdfNumber: 2,
+    type: 'pg',
+    selectCount: 1,
+    topic: 'Rasionalisasi Akar (Tugas Tambahan)',
+    prompt: 'Bentuk rasional dari \\frac{8}{\\sqrt{5} + \\sqrt{3}} adalah … .',
+    options: [
+      { id: 'A', text: '2\\sqrt{5} - 2\\sqrt{3}' },
+      { id: 'B', text: '4\\sqrt{5} - 4\\sqrt{3}' },
+      { id: 'C', text: '4\\sqrt{5} + 4\\sqrt{3}' },
+      { id: 'D', text: '8\\sqrt{5} - 8\\sqrt{3}' },
+      { id: 'E', text: '\\sqrt{5} - \\sqrt{3}' },
+    ],
+    correctOptionIds: ['B'],
+  },
+  {
+    uid: 'lat-akar-3',
+    track: 'akademik',
+    pdfNumber: 3,
+    type: 'pg_kompleks',
+    selectCount: 3,
+    topic: 'Bentuk Akar (PGK Tugas Tambahan)',
+    prompt: 'Manakah TIGA pernyataan berikut yang benar tentang operasi bentuk akar?',
+    options: [
+      { id: 'A', text: '\\sqrt{50} = 5\\sqrt{2}' },
+      { id: 'B', text: '\\sqrt{20} + \\sqrt{5} = 5\\sqrt{5}' },
+      { id: 'C', text: '(\\sqrt{6} + \\sqrt{2})(\\sqrt{6} - \\sqrt{2}) = 4' },
+      { id: 'D', text: '\\frac{10}{\\sqrt{5}} = 2\\sqrt{5}' },
+      { id: 'E', text: '\\sqrt{27} - \\sqrt{12} = \\sqrt{15}' },
+    ],
+    correctOptionIds: ['A', 'C', 'D'],
+  },
+  {
+    uid: 'lat-log-1',
+    track: 'akademik',
+    pdfNumber: 4,
+    type: 'pg',
+    selectCount: 1,
+    topic: 'Logaritma (Tugas Tambahan)',
+    prompt: 'Nilai dari ^{3}\\log 54 + ^{3}\\log 18 - ^{3}\\log 12 adalah … .',
+    options: [
+      { id: 'A', text: '2' },
+      { id: 'B', text: '3' },
+      { id: 'C', text: '4' },
+      { id: 'D', text: '6' },
+      { id: 'E', text: '9' },
+    ],
+    correctOptionIds: ['C'],
+  },
+  {
+    uid: 'lat-log-2',
+    track: 'akademik',
+    pdfNumber: 5,
+    type: 'pg',
+    selectCount: 1,
+    topic: 'Sifat Logaritma (Tugas Tambahan)',
+    prompt: 'Jika diketahui ^{3}\\log 5 = p, maka nilai dari ^{9}\\log 125 adalah … .',
+    options: [
+      { id: 'A', text: '\\frac{2}{3}p' },
+      { id: 'B', text: '\\frac{3}{2}p' },
+      { id: 'C', text: '3p' },
+      { id: 'D', text: '6p' },
+      { id: 'E', text: '\\frac{p}{6}' },
+    ],
+    correctOptionIds: ['B'],
+  },
+  {
+    uid: 'lat-ni-1',
+    track: 'akademik',
+    pdfNumber: 6,
+    type: 'pg',
+    selectCount: 1,
+    topic: 'Notasi Ilmiah (Tugas Tambahan)',
+    prompt: 'Bentuk baku (notasi ilmiah) dari bilangan 48.500.000 adalah … .',
+    options: [
+      { id: 'A', text: '48,5 \\times 10^{6}' },
+      { id: 'B', text: '4,85 \\times 10^{7}' },
+      { id: 'C', text: '4,85 \\times 10^{6}' },
+      { id: 'D', text: '0,485 \\times 10^{8}' },
+      { id: 'E', text: '4,85 \\times 10^{-7}' },
+    ],
+    correctOptionIds: ['B'],
+  },
+  {
+    uid: 'lat-ni-2',
+    track: 'akademik',
+    pdfNumber: 7,
+    type: 'pg',
+    selectCount: 1,
+    topic: 'Notasi Ilmiah (Tugas Tambahan)',
+    prompt: 'Massa sebuah partikel mikro adalah 6 \\times 10^{-5} gram. Massa dari 4.000 partikel sejenis jika ditulis dalam notasi ilmiah adalah … . gram.',
+    options: [
+      { id: 'A', text: '2,4 \\times 10^{-2}' },
+      { id: 'B', text: '2,4 \\times 10^{-1}' },
+      { id: 'C', text: '24 \\times 10^{-2}' },
+      { id: 'D', text: '2,4 \\times 10^{-3}' },
+      { id: 'E', text: '2,4 \\times 10^{1}' },
+    ],
+    correctOptionIds: ['B'],
+  },
+  {
+    uid: 'lat-ni-3',
+    track: 'akademik',
+    pdfNumber: 8,
+    type: 'pg_kompleks',
+    selectCount: 3,
+    topic: 'Notasi Ilmiah (PGK Tugas Tambahan)',
+    prompt: 'Manakah TIGA bentuk berikut yang nilainya sama dengan \\frac{9 \\times 10^{5}}{3 \\times 10^{-2}}?',
+    options: [
+      { id: 'A', text: '3 \\times 10^{7}' },
+      { id: 'B', text: '3 \\times 10^{3}' },
+      { id: 'C', text: '30 \\times 10^{6}' },
+      { id: 'D', text: '0,3 \\times 10^{7}' },
+      { id: 'E', text: '30.000.000' },
+    ],
+    correctOptionIds: ['A', 'C', 'E'],
+  },
+  {
+    uid: 'lat-ni-4',
+    track: 'akademik',
+    pdfNumber: 9,
+    type: 'benar_salah',
+    selectCount: 1,
+    topic: 'Notasi Ilmiah (B/S Tugas Tambahan)',
+    prompt: 'Bentuk desimal dari 3,6 \\times 10^{-4} adalah 0,00036.',
+    options: [
+      { id: 'A', text: 'Benar' },
+      { id: 'B', text: 'Salah' },
+    ],
+    correctOptionIds: ['A'],
+  },
+  {
+    uid: 'lat-pt-1',
+    track: 'akademik',
+    pdfNumber: 10,
+    type: 'pg',
+    selectCount: 1,
+    topic: 'Pertidaksamaan Majemuk (Tugas Tambahan)',
+    prompt: 'Himpunan penyelesaian bilangan bulat dari pertidaksamaan majemuk -5 < 2x - 1 \\le 5 adalah … .',
+    options: [
+      { id: 'A', text: '{-2, -1, 0, 1, 2}' },
+      { id: 'B', text: '{-1, 0, 1, 2, 3}' },
+      { id: 'C', text: '{-2, -1, 0, 1, 2, 3}' },
+      { id: 'D', text: '{0, 1, 2, 3}' },
+      { id: 'E', text: '{-1, 0, 1, 2}' },
+    ],
+    correctOptionIds: ['B'],
+  },
+  {
+    uid: 'lat-lin-1',
+    track: 'akademik',
+    pdfNumber: 11,
+    type: 'pg',
+    selectCount: 1,
+    topic: 'Persamaan Garis (Tugas Tambahan)',
+    prompt: 'Persamaan garis lurus yang memotong sumbu Y di titik (0, 4) dan sumbu X di titik (6, 0) adalah … .',
+    options: [
+      { id: 'A', text: '3x + 2y = 12' },
+      { id: 'B', text: '2x + 3y = 12' },
+      { id: 'C', text: '2x - 3y = 12' },
+      { id: 'D', text: '4x + 6y = 12' },
+      { id: 'E', text: '3x - 2y = 12' },
+    ],
+    correctOptionIds: ['B'],
+  },
+  {
+    uid: 'lat-lin-2',
+    track: 'akademik',
+    pdfNumber: 12,
+    type: 'pg',
+    selectCount: 1,
+    topic: 'SPLDV (Tugas Tambahan)',
+    prompt: 'Diketahui sistem persamaan linear 3x + 2y = 16 dan x - y = 2. Nilai dari 2x + y adalah … .',
+    options: [
+      { id: 'A', text: '6' },
+      { id: 'B', text: '8' },
+      { id: 'C', text: '10' },
+      { id: 'D', text: '12' },
+      { id: 'E', text: '14' },
+    ],
+    correctOptionIds: ['C'],
+  },
+  {
+    uid: 'lat-lin-3',
+    track: 'akademik',
+    pdfNumber: 13,
+    type: 'pg_kompleks',
+    selectCount: 3,
+    topic: 'Daerah Penyelesaian SPtLDV (Tugas Tambahan)',
+    prompt: 'Diketahui daerah penyelesaian sistem pertidaksamaan x \\ge 0, y \\ge 0, x + 2y \\le 10, dan x + y \\le 7. Manakah TIGA titik berikut yang termasuk daerah penyelesaian?',
+    options: [
+      { id: 'A', text: '(2, 3)' },
+      { id: 'B', text: '(1, 5)' },
+      { id: 'C', text: '(4, 2)' },
+      { id: 'D', text: '(6, 2)' },
+      { id: 'E', text: '(0, 5)' },
+    ],
+    correctOptionIds: ['A', 'C', 'E'],
+  },
+];
+
+const ALL_QUESTION_MAP = new Map<string, QuestionItem>(
+  [...ALL_PDF_QUESTIONS, ...EXTRA_TOPIC_QUESTIONS].map((q) => [q.uid, q])
+);
+
+const MATERI_UIDS: Record<
+  Exclude<
+    ExamPresetId,
+    'gabungan_15' | 'akademik_15' | 'cambridge_15' | 'timur_tengah_15' | 'semua_pdf'
+  >,
+  string[]
+> = {
+  materi_eksponen: ['ak-1', 'cam-1', 'cam-2', 'ak-6', 'cam-4', 'ak-10', 'ak-15', 'cam-11', 'cam-19', 'cam-22'],
+  materi_akar: ['ak-2', 'cam-5', 'cam-6', 'lat-akar-1', 'lat-akar-2', 'ak-11', 'cam-12', 'lat-akar-3', 'ak-19', 'cam-21'],
+  materi_logaritma: ['ak-3', 'cam-8', 'lat-log-1', 'lat-log-2', 'ak-12', 'ak-13', 'cam-13', 'ak-18', 'ak-22', 'cam-20'],
+  materi_notasi_ilmiah: ['ak-4', 'cam-7', 'ak-5', 'lat-ni-1', 'lat-ni-2', 'ak-14', 'cam-14', 'lat-ni-3', 'ak-21', 'lat-ni-4'],
+  materi_pertidaksamaan: ['cam-9', 'me-9', 'lat-pt-1', 'ak-17', 'cam-16', 'cam-17', 'me-16', 'cam-25', 'me-24', 'me-25'],
+  materi_spldv_sptldv: ['ak-7', 'ak-8', 'ak-9', 'lat-lin-1', 'lat-lin-2', 'ak-16', 'lat-lin-3', 'ak-24', 'ak-25', 'cam-23'],
+};
+
 export function getQuestionsForPreset(presetId: ExamPresetId): QuestionItem[] {
   if (presetId === 'gabungan_15') {
     return ALL_PDF_QUESTIONS.filter((q) => q.featuredIn15);
@@ -1376,7 +1694,13 @@ export function getQuestionsForPreset(presetId: ExamPresetId): QuestionItem[] {
       (q) => q.track === 'timur_tengah' && picked.includes(q.pdfNumber)
     );
   }
-  return [...ALL_PDF_QUESTIONS];
+  if (presetId === 'semua_pdf') {
+    return [...ALL_PDF_QUESTIONS];
+  }
+  const uids = MATERI_UIDS[presetId] ?? [];
+  return uids
+    .map((uid) => ALL_QUESTION_MAP.get(uid))
+    .filter((q): q is QuestionItem => Boolean(q));
 }
 
 export function shuffleArray<T>(items: T[]): T[] {

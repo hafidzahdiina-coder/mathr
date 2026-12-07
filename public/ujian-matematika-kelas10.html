@@ -155,6 +155,11 @@
       transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .preset-item.active { background: #FEF9C3; border-color: #FACC15; transform: scale(1.01); }
+    .tab-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px; background: #F1F5F9; border: 2px solid #E2E8F0; border-radius: 16px; margin-bottom: 12px; }
+    .tab-btn { font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 0.88rem; padding: 10px 12px; border-radius: 12px; border: 2px solid transparent; background: transparent; color: #475569; cursor: pointer; transition: all 0.15s ease; }
+    .tab-btn.active-psas { background: #FFFFFF; color: #0F172A; border-color: #FCD34D; box-shadow: 0 2px 6px rgba(15,23,42,0.06); }
+    .tab-btn.active-materi { background: #FFFFFF; color: #065F46; border-color: #6EE7B7; box-shadow: 0 2px 6px rgba(15,23,42,0.06); }
+    @media (max-width: 540px) { .tab-switch { grid-template-columns: 1fr; } }
 
     /* Options */
     .option-btn {
@@ -295,7 +300,14 @@
           <div id="name-error" style="color:#E11D48;font-size:0.82rem;font-weight:700;margin-top:6px;"></div>
 
           <div class="font-display" style="font-weight:700;margin:20px 0 10px;">
-            2. Pilih Tipe Soal Kelas 10
+            2. Pilih Mode &amp; Tipe Soal Kelas 10
+          </div>
+          <div id="preset-tabs" class="tab-switch">
+            <button id="tab-psas" class="tab-btn active-psas" type="button">📝 Ujian PSAS (Kurikulum)</button>
+            <button id="tab-materi" class="tab-btn" type="button">📚 Tugas Tambahan Per Materi</button>
+          </div>
+          <div id="materi-callout" class="hidden" style="background:#ECFDF5;border:2px solid #A7F3D0;border-radius:14px;padding:10px 14px;font-size:0.84rem;color:#064E3B;margin-bottom:12px;">
+            <strong>Mode Pelengkap Nilai Tugas:</strong> Pilih materi yang masih kurang nilainya di bawah ini. Tiap materi berisi <strong>10 soal latihan terfokus</strong> (PG, PG Kompleks &amp; Benar/Salah) dengan KKM 78!
           </div>
           <div id="preset-list"></div>
 
@@ -315,9 +327,9 @@
             </ul>
           </div>
           <div class="card" style="background:#ECFDF5;border-color:#A7F3D0;">
-            <h2 style="margin:0 0 8px;font-size:1.15rem;color:#065F46;">📚 Bank Soal Lengkap 3 Kurikulum</h2>
+            <h2 style="margin:0 0 8px;font-size:1.15rem;color:#065F46;">📚 Bank Soal &amp; Tugas Tambahan</h2>
             <p style="margin:0;font-size:0.92rem;color:#334155;">
-              Seluruh <strong>75 soal</strong> dari dokumen PSAS Kelas X Akademik, Cambridge, dan Timur Tengah (beserta grafik SVG &amp; kunci resmi) sudah terintegrasi penuh di halaman tunggal ini!
+              Tersedia <strong>75 soal PSAS</strong> (Akademik, Cambridge, Timur Tengah) serta <strong>6 paket latihan terpisah per materi</strong> untuk melengkapi nilai tugas siswa yang masih kurang!
             </p>
           </div>
         </div>
@@ -393,11 +405,18 @@
     // 1. BANK SOAL LENGKAP DARI KETIGA PDF (75 SOAL: AKADEMIK, CAMBRIDGE, TIMUR TENGAH)
     // =========================================================================
     const PRESETS = [
-      { id: 'gabungan_15', title: 'Paket Komplit 15 Soal Pilihan', sub: 'Gabungan terbaik Akademik, Cambridge & Timur Tengah (PG & PG Kompleks)', badge: '15 Soal · 30m', featuredOnly: true },
-      { id: 'akademik_15', title: 'Kelas 10 Akademik (15 Soal)', sub: '9 Pilihan Ganda + 6 PG Kompleks dari PSAS X Akademik', badge: '15 Soal · 30m', track: 'akademik', nums: [1,2,3,4,5,6,7,8,9,10,11,12,13,16,17] },
-      { id: 'cambridge_15', title: 'Kelas 10 Cambridge (15 Soal)', sub: '9 Pilihan Ganda + 6 PG Kompleks dari PSAS X Cambridge', badge: '15 Soal · 30m', track: 'cambridge', nums: [1,2,3,4,5,6,7,8,9,10,11,13,14,16,17] },
-      { id: 'timur_tengah_15', title: 'Kelas 10 Timur Tengah (15 Soal)', sub: '8 Pilihan Ganda + 7 PG Kompleks dari PSAS X Tahfizh-Middle East', badge: '15 Soal · 30m', track: 'timur_tengah', nums: [1,2,3,4,5,6,7,8,10,11,12,13,15,16,17] },
-      { id: 'semua_pdf', title: 'Mode Maraton Semua Soal PDF', sub: 'Seluruh 75 soal (PG, PG Kompleks & Benar/Salah) dari 3 PDF', badge: '75 Soal · 90m', all: true }
+      { id: 'gabungan_15', cat: 'psas', title: 'Paket Komplit 15 Soal Pilihan', sub: 'Gabungan terbaik Akademik, Cambridge & Timur Tengah (PG & PG Kompleks)', badge: '15 Soal · 30m', featuredOnly: true },
+      { id: 'akademik_15', cat: 'psas', title: 'Kelas 10 Akademik (15 Soal)', sub: '9 Pilihan Ganda + 6 PG Kompleks dari PSAS X Akademik', badge: '15 Soal · 30m', track: 'akademik', nums: [1,2,3,4,5,6,7,8,9,10,11,12,13,16,17] },
+      { id: 'cambridge_15', cat: 'psas', title: 'Kelas 10 Cambridge (15 Soal)', sub: '9 Pilihan Ganda + 6 PG Kompleks dari PSAS X Cambridge', badge: '15 Soal · 30m', track: 'cambridge', nums: [1,2,3,4,5,6,7,8,9,10,11,13,14,16,17] },
+      { id: 'timur_tengah_15', cat: 'psas', title: 'Kelas 10 Timur Tengah (15 Soal)', sub: '8 Pilihan Ganda + 7 PG Kompleks dari PSAS X Tahfizh-Middle East', badge: '15 Soal · 30m', track: 'timur_tengah', nums: [1,2,3,4,5,6,7,8,10,11,12,13,15,16,17] },
+      { id: 'semua_pdf', cat: 'psas', title: 'Mode Maraton Semua Soal PDF', sub: 'Seluruh 75 soal (PG, PG Kompleks & Benar/Salah) dari 3 PDF', badge: '75 Soal · 90m', all: true },
+      // Latihan Soal Tambahan Per Materi (Pelengkap Nilai Tugas)
+      { id: 'materi_eksponen', cat: 'materi', title: 'Tugas Tambahan 1: Eksponen & Pangkat', sub: 'Sifat pangkat bulat/pecahan/negatif & persamaan eksponen (5 PG, 3 PGK, 2 B/S)', badge: '10 Soal · 20m' },
+      { id: 'materi_akar', cat: 'materi', title: 'Tugas Tambahan 2: Bentuk Akar & Rasionalisasi', sub: 'Operasi aljabar akar, penyederhanaan & merasionalkan penyebut (5 PG, 3 PGK, 2 B/S)', badge: '10 Soal · 20m' },
+      { id: 'materi_logaritma', cat: 'materi', title: 'Tugas Tambahan 3: Logaritma & Sifatnya', sub: 'Operasi logaritma, perubahan basis & persamaan logaritma (4 PG, 3 PGK, 3 B/S)', badge: '10 Soal · 20m' },
+      { id: 'materi_notasi_ilmiah', cat: 'materi', title: 'Tugas Tambahan 4: Notasi Ilmiah (Bentuk Baku)', sub: 'Penulisan bentuk baku, konversi desimal & soal cerita sains (5 PG, 3 PGK, 2 B/S)', badge: '10 Soal · 20m' },
+      { id: 'materi_pertidaksamaan', cat: 'materi', title: 'Tugas Tambahan 5: Pertidaksamaan & Garis Bilangan', sub: 'Interval pertidaksamaan majemuk, garis bilangan & himpunan bulat (3 PG, 4 PGK, 3 B/S)', badge: '10 Soal · 20m' },
+      { id: 'materi_spldv_sptldv', cat: 'materi', title: 'Tugas Tambahan 6: Persamaan Garis, SPLDV & SPtLDV', sub: 'Grafik garis, daerah penyelesaian pertidaksamaan & program linear (5 PG, 2 PGK, 3 B/S)', badge: '10 Soal · 20m' }
     ];
 
     const TRACK_NAMES = { akademik: 'Kelas X Akademik', cambridge: 'Kelas X Cambridge', timur_tengah: 'Kelas X Timur Tengah' };
@@ -484,6 +503,32 @@
       { uid:'me-24', track:'timur_tengah', num:24, type:'bs', sel:1, topic:'Garis Bilangan Oven', graph:'numline_me24', prompt:'Lama pemanggangan roti t menit memenuhi t \\ge 15 dan t < 25. Gambar 4 merupakan grafik penyelesaiannya.', opts:[['A','Benar'],['B','Salah']], ans:['A'] },
       { uid:'me-25', track:'timur_tengah', num:25, type:'bs', sel:1, topic:'Pertidaksamaan Oven', graph:'numline_me24', prompt:'Lama pemanggangan 25 menit memenuhi sistem pertidaksamaan t \\ge 15 dan t < 25.', opts:[['A','Benar'],['B','Salah']], ans:['B'] }
     ];
+
+    const EXTRA_QUESTIONS = [
+      { uid:'lat-akar-1', track:'akademik', num:1, type:'pg', sel:1, topic:'Bentuk Akar (Tugas Tambahan)', prompt:'Hasil dari 3\\sqrt{18} - 2\\sqrt{8} + \\sqrt{50} adalah … .', opts:[['A','6\\sqrt{2}'],['B','8\\sqrt{2}'],['C','10\\sqrt{2}'],['D','12\\sqrt{2}'],['E','10\\sqrt{6}']], ans:['C'] },
+      { uid:'lat-akar-2', track:'akademik', num:2, type:'pg', sel:1, topic:'Rasionalisasi Akar (Tugas Tambahan)', prompt:'Bentuk rasional dari \\frac{8}{\\sqrt{5} + \\sqrt{3}} adalah … .', opts:[['A','2\\sqrt{5} - 2\\sqrt{3}'],['B','4\\sqrt{5} - 4\\sqrt{3}'],['C','4\\sqrt{5} + 4\\sqrt{3}'],['D','8\\sqrt{5} - 8\\sqrt{3}'],['E','\\sqrt{5} - \\sqrt{3}']], ans:['B'] },
+      { uid:'lat-akar-3', track:'akademik', num:3, type:'pg_kompleks', sel:3, topic:'Bentuk Akar (PGK Tugas Tambahan)', prompt:'Manakah TIGA pernyataan berikut yang benar tentang operasi bentuk akar?', opts:[['A','\\sqrt{50} = 5\\sqrt{2}'],['B','\\sqrt{20} + \\sqrt{5} = 5\\sqrt{5}'],['C','(\\sqrt{6} + \\sqrt{2})(\\sqrt{6} - \\sqrt{2}) = 4'],['D','\\frac{10}{\\sqrt{5}} = 2\\sqrt{5}'],['E','\\sqrt{27} - \\sqrt{12} = \\sqrt{15}']], ans:['A','C','D'] },
+      { uid:'lat-log-1', track:'akademik', num:4, type:'pg', sel:1, topic:'Logaritma (Tugas Tambahan)', prompt:'Nilai dari ^{3}\\log 54 + ^{3}\\log 18 - ^{3}\\log 12 adalah … .', opts:[['A','2'],['B','3'],['C','4'],['D','6'],['E','9']], ans:['C'] },
+      { uid:'lat-log-2', track:'akademik', num:5, type:'pg', sel:1, topic:'Sifat Logaritma (Tugas Tambahan)', prompt:'Jika diketahui ^{3}\\log 5 = p, maka nilai dari ^{9}\\log 125 adalah … .', opts:[['A','\\frac{2}{3}p'],['B','\\frac{3}{2}p'],['C','3p'],['D','6p'],['E','\\frac{p}{6}']], ans:['B'] },
+      { uid:'lat-ni-1', track:'akademik', num:6, type:'pg', sel:1, topic:'Notasi Ilmiah (Tugas Tambahan)', prompt:'Bentuk baku (notasi ilmiah) dari bilangan 48.500.000 adalah … .', opts:[['A','48,5 \\times 10^{6}'],['B','4,85 \\times 10^{7}'],['C','4,85 \\times 10^{6}'],['D','0,485 \\times 10^{8}'],['E','4,85 \\times 10^{-7}']], ans:['B'] },
+      { uid:'lat-ni-2', track:'akademik', num:7, type:'pg', sel:1, topic:'Notasi Ilmiah (Tugas Tambahan)', prompt:'Massa sebuah partikel mikro adalah 6 \\times 10^{-5} gram. Massa dari 4.000 partikel sejenis jika ditulis dalam notasi ilmiah adalah … . gram.', opts:[['A','2,4 \\times 10^{-2}'],['B','2,4 \\times 10^{-1}'],['C','24 \\times 10^{-2}'],['D','2,4 \\times 10^{-3}'],['E','2,4 \\times 10^{1}']], ans:['B'] },
+      { uid:'lat-ni-3', track:'akademik', num:8, type:'pg_kompleks', sel:3, topic:'Notasi Ilmiah (PGK Tugas Tambahan)', prompt:'Manakah TIGA bentuk berikut yang nilainya sama dengan \\frac{9 \\times 10^{5}}{3 \\times 10^{-2}}?', opts:[['A','3 \\times 10^{7}'],['B','3 \\times 10^{3}'],['C','30 \\times 10^{6}'],['D','0,3 \\times 10^{7}'],['E','30.000.000']], ans:['A','C','E'] },
+      { uid:'lat-ni-4', track:'akademik', num:9, type:'bs', sel:1, topic:'Notasi Ilmiah (B/S Tugas Tambahan)', prompt:'Bentuk desimal dari 3,6 \\times 10^{-4} adalah 0,00036.', opts:[['A','Benar'],['B','Salah']], ans:['A'] },
+      { uid:'lat-pt-1', track:'akademik', num:10, type:'pg', sel:1, topic:'Pertidaksamaan Majemuk (Tugas Tambahan)', prompt:'Himpunan penyelesaian bilangan bulat dari pertidaksamaan majemuk -5 < 2x - 1 \\le 5 adalah … .', opts:[['A','{-2, -1, 0, 1, 2}'],['B','{-1, 0, 1, 2, 3}'],['C','{-2, -1, 0, 1, 2, 3}'],['D','{0, 1, 2, 3}'],['E','{-1, 0, 1, 2}']], ans:['B'] },
+      { uid:'lat-lin-1', track:'akademik', num:11, type:'pg', sel:1, topic:'Persamaan Garis (Tugas Tambahan)', prompt:'Persamaan garis lurus yang memotong sumbu Y di titik (0, 4) dan sumbu X di titik (6, 0) adalah … .', opts:[['A','3x + 2y = 12'],['B','2x + 3y = 12'],['C','2x - 3y = 12'],['D','4x + 6y = 12'],['E','3x - 2y = 12']], ans:['B'] },
+      { uid:'lat-lin-2', track:'akademik', num:12, type:'pg', sel:1, topic:'SPLDV (Tugas Tambahan)', prompt:'Diketahui sistem persamaan linear 3x + 2y = 16 dan x - y = 2. Nilai dari 2x + y adalah … .', opts:[['A','6'],['B','8'],['C','10'],['D','12'],['E','14']], ans:['C'] },
+      { uid:'lat-lin-3', track:'akademik', num:13, type:'pg_kompleks', sel:3, topic:'Daerah SPtLDV (Tugas Tambahan)', prompt:'Diketahui daerah penyelesaian sistem pertidaksamaan x \\ge 0, y \\ge 0, x + 2y \\le 10, dan x + y \\le 7. Manakah TIGA titik berikut yang termasuk daerah penyelesaian?', opts:[['A','(2, 3)'],['B','(1, 5)'],['C','(4, 2)'],['D','(6, 2)'],['E','(0, 5)']], ans:['A','C','E'] }
+    ];
+
+    const ALL_POOL_MAP = new Map([...ALL_QUESTIONS, ...EXTRA_QUESTIONS].map(q => [q.uid, q]));
+    const MATERI_UIDS = {
+      materi_eksponen: ['ak-1', 'cam-1', 'cam-2', 'ak-6', 'cam-4', 'ak-10', 'ak-15', 'cam-11', 'cam-19', 'cam-22'],
+      materi_akar: ['ak-2', 'cam-5', 'cam-6', 'lat-akar-1', 'lat-akar-2', 'ak-11', 'cam-12', 'lat-akar-3', 'ak-19', 'cam-21'],
+      materi_logaritma: ['ak-3', 'cam-8', 'lat-log-1', 'lat-log-2', 'ak-12', 'ak-13', 'cam-13', 'ak-18', 'ak-22', 'cam-20'],
+      materi_notasi_ilmiah: ['ak-4', 'cam-7', 'ak-5', 'lat-ni-1', 'lat-ni-2', 'ak-14', 'cam-14', 'lat-ni-3', 'ak-21', 'lat-ni-4'],
+      materi_pertidaksamaan: ['cam-9', 'me-9', 'lat-pt-1', 'ak-17', 'cam-16', 'cam-17', 'me-16', 'cam-25', 'me-24', 'me-25'],
+      materi_spldv_sptldv: ['ak-7', 'ak-8', 'ak-9', 'lat-lin-1', 'lat-lin-2', 'ak-16', 'lat-lin-3', 'ak-24', 'ak-25', 'cam-23']
+    };
 
     // =========================================================================
     // 2. WEB AUDIO API (TING, POP, SIREN, SAD TROMBONE, VICTORY FANFARE)
@@ -670,6 +715,7 @@
     const state = {
       phase: 'welcome',
       name: '',
+      presetTab: 'psas',
       presetId: 'gabungan_15',
       questions: [],
       idx: 0,
@@ -698,7 +744,8 @@
     function preparePreset(pid, doShuffle) {
       const p = PRESETS.find(x => x.id === pid) || PRESETS[0];
       let list = [];
-      if (p.featuredOnly) list = ALL_QUESTIONS.filter(q => q.feat);
+      if (MATERI_UIDS[pid]) list = MATERI_UIDS[pid].map(u => ALL_POOL_MAP.get(u)).filter(Boolean);
+      else if (p.featuredOnly) list = ALL_QUESTIONS.filter(q => q.feat);
       else if (p.all) list = [...ALL_QUESTIONS];
       else list = ALL_QUESTIONS.filter(q => q.track === p.track && p.nums.includes(q.num));
       const ordered = doShuffle ? shuffle(list) : list;
@@ -709,7 +756,15 @@
     }
 
     function renderPresets() {
-      $('preset-list').innerHTML = PRESETS.map(p => `
+      const isMateri = state.presetTab === 'materi';
+      $('tab-psas').className = 'tab-btn' + (!isMateri ? ' active-psas' : '');
+      $('tab-materi').className = 'tab-btn' + (isMateri ? ' active-materi' : '');
+      $('materi-callout').classList.toggle('hidden', !isMateri);
+      $('btn-start').textContent = isMateri
+        ? '🚀 Mulai Tugas Tambahan (Layar Penuh!)'
+        : '🚀 Mulai Ujian (Gas Pol Layar Penuh!)';
+
+      $('preset-list').innerHTML = PRESETS.filter(p => p.cat === state.presetTab).map(p => `
         <button type="button" class="preset-item ${state.presetId === p.id ? 'active' : ''}" data-pid="${p.id}">
           <div><div style="font-weight:700;color:#0F172A;">${p.title}</div><div style="font-size:0.78rem;color:#475569;">${p.sub}</div></div>
           <span class="mono" style="font-size:0.75rem;font-weight:700;white-space:nowrap;">${p.badge}</span>
@@ -719,6 +774,18 @@
         btn.onclick = () => { Sound.pop(); state.presetId = btn.dataset.pid; renderPresets(); };
       });
     }
+    $('tab-psas').onclick = () => {
+      Sound.pop();
+      state.presetTab = 'psas';
+      state.presetId = 'gabungan_15';
+      renderPresets();
+    };
+    $('tab-materi').onclick = () => {
+      Sound.pop();
+      state.presetTab = 'materi';
+      state.presetId = 'materi_eksponen';
+      renderPresets();
+    };
 
     function showScreen(name) {
       ['welcome', 'exam', 'result', 'disqualified'].forEach(s => {
@@ -850,13 +917,21 @@
     }
 
     const STORAGE_KEY = 'psas_matematika_x_history_v1';
-    function csvCell(v) {
-      const s = String(v ?? '');
-      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
-    function downloadCSV(filename, rows) {
-      const csv = rows.map(r => r.map(csvCell).join(',')).join('\r\n');
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    function formatDur(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m} menit ${s} detik`;
+    }
+    function triggerHtmlDownload(filename, htmlContent) {
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = filename;
@@ -890,7 +965,7 @@
           earned += 1;
           st = 'Benar';
         }
-        return { no: i + 1, track: TRACK_NAMES[q.track], pdf: q.num, topic: q.topic, student: pTxt, correct: cTxt, status: st };
+        return { no: i + 1, track: TRACK_NAMES[q.track], pdf: q.num, topic: q.topic, prompt: q.prompt || '', student: pTxt, correct: cTxt, status: st };
       });
       const score = statusOverride ? 0 : Math.round((earned / state.questions.length) * 100);
       const pName = (PRESETS.find(x => x.id === state.presetId) || PRESETS[0]).title;
@@ -910,29 +985,70 @@
         details
       };
     }
-    function exportStudentCSV(rec) {
+    function buildReportSectionHtml(rec) {
+      const benar = rec.details.filter(d => d.status === 'Benar').length;
+      const sebagian = rec.details.filter(d => d.status === 'Sebagian').length;
+      const salah = rec.details.filter(d => d.status === 'Salah').length;
+      const kosong = rec.details.filter(d => d.status === 'Kosong').length;
+      const passed = rec.status === 'LULUS';
+      const statusColor = passed ? '#047857' : rec.status === 'DISKUALIFIKASI' ? '#BE123C' : '#B45309';
+      const statusBg = passed ? '#ECFDF5' : rec.status === 'DISKUALIFIKASI' ? '#FFF1F2' : '#FFFBEB';
+
+      const rows = rec.details.map(d => {
+        const c = d.status === 'Benar' ? '#047857' : d.status === 'Sebagian' ? '#B45309' : '#BE123C';
+        return `<tr>
+          <td style="font-weight:700;text-align:center;">${d.no}</td>
+          <td><div><strong>${escapeHtml(d.track)}</strong> #${d.pdf}</div><div style="font-size:12px;color:#64748B;">${escapeHtml(d.topic)}</div></td>
+          <td>${escapeHtml(d.prompt || '-')}</td>
+          <td>${escapeHtml(d.student)}</td>
+          <td style="color:#065F46;font-weight:600;">${escapeHtml(d.correct)}</td>
+          <td style="font-weight:700;color:${c};text-align:center;">${escapeHtml(d.status)}</td>
+        </tr>`;
+      }).join('');
+
+      return `
+        <section style="background:#FFF;border:2px solid #E2E8F0;border-radius:20px;padding:24px;margin-bottom:28px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid #F1F5F9;padding-bottom:14px;margin-bottom:16px;">
+            <div>
+              <h2 style="margin:0 0 4px;font-size:20px;color:#0F172A;">${escapeHtml(rec.studentName)}</h2>
+              <div style="font-size:13px;color:#64748B;">${escapeHtml(rec.presetTitle)} · ${escapeHtml(rec.dateFormatted)}</div>
+            </div>
+            <div style="padding:8px 14px;border-radius:12px;background:${statusBg};color:${statusColor};font-weight:800;font-size:13px;">
+              ${escapeHtml(rec.status)} · SKOR ${rec.score}/100
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px;">
+            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;"><div style="font-size:11px;color:#64748B;font-weight:700;">SKOR (KKM 78)</div><div style="font-size:18px;font-weight:800;">${rec.score} / 100</div></div>
+            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;"><div style="font-size:11px;color:#64748B;font-weight:700;">POIN TOTAL</div><div style="font-size:18px;font-weight:800;">${rec.earnedPoints} / ${rec.totalQuestions}</div></div>
+            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;"><div style="font-size:11px;color:#64748B;font-weight:700;">BENAR / SALAH</div><div style="font-size:15px;font-weight:800;">${benar} Benar${sebagian?`, ${sebagian} Sebagian`:''}, ${salah+kosong} Salah/Kosong</div></div>
+            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;"><div style="font-size:11px;color:#64748B;font-weight:700;">PELANGGARAN & DURASI</div><div style="font-size:14px;font-weight:800;">${rec.violations}/3 · ${formatDur(rec.durationUsedSec)}</div></div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+              <thead><tr style="background:#FEF9C3;"><th style="width:40px;text-align:center;">No</th><th style="width:155px;">Kurikulum & Topik</th><th>Soal</th><th>Jawaban Siswa</th><th>Kunci Benar</th><th style="width:85px;text-align:center;">Status</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+    function wrapReportDocument(title, subtitle, bodyHtml) {
+      return `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" /><title>${escapeHtml(title)}</title><style>body{font-family:'Segoe UI',system-ui,sans-serif;background:#FFFDF7;color:#1E293B;margin:0;padding:24px;}main{max-width:1060px;margin:0 auto;}th,td{border:1px solid #E2E8F0;padding:8px 10px;text-align:left;vertical-align:top;}@media print{.no-print{display:none!important;}body{background:#FFF;padding:0;}}</style></head><body><main><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;"><div><h1 style="margin:0 0 4px;font-size:24px;">${escapeHtml(title)}</h1><p style="margin:0;color:#64748B;font-size:14px;">${escapeHtml(subtitle)}</p></div><button class="no-print" onclick="window.print()" style="background:#38BDF8;color:#0F172A;border:none;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;">🖨️ Cetak / Simpan PDF</button></div>${bodyHtml}</main></body></html>`;
+    }
+    function exportStudentHTML(rec) {
       const slug = (rec.studentName || 'siswa').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'siswa';
-      downloadCSV(`hasil-ujian-${slug}.csv`, [
-        ['LAPORAN HASIL UJIAN MATEMATIKA KELAS X'],
-        ['Nama Siswa', rec.studentName],
-        ['Paket Ujian', rec.presetTitle],
-        ['Tanggal & Waktu', rec.dateFormatted],
-        ['Skor Akhir (0-100)', rec.score],
-        ['Poin', `${rec.earnedPoints} / ${rec.totalQuestions}`],
-        ['Status (KKM 78)', rec.status],
-        ['Pelanggaran', `${rec.violations}/3`],
-        [],
-        ['No', 'Kurikulum', 'No PDF', 'Topik', 'Jawaban Siswa', 'Kunci Benar', 'Status'],
-        ...rec.details.map(d => [d.no, d.track, d.pdf, d.topic, d.student, d.correct, d.status])
-      ]);
+      const doc = wrapReportDocument(`Hasil Ujian Matematika — ${rec.studentName}`, `${rec.presetTitle} · ${rec.dateFormatted}`, buildReportSectionHtml(rec));
+      triggerHtmlDownload(`hasil-ujian-${slug}.html`, doc);
     }
-    function exportAllCSV() {
+    function exportAllHTML() {
       const list = getHistory();
-      downloadCSV(`rekap-nilai-siswa-${new Date().toISOString().slice(0,10)}.csv`, [
-        ['No', 'Tanggal', 'Nama Siswa', 'Paket Ujian', 'Skor', 'Poin', 'Total Soal', 'Status', 'Pelanggaran'],
-        ...list.map((r, i) => [i + 1, r.dateFormatted, r.studentName, r.presetTitle, r.score, r.earnedPoints, r.totalQuestions, r.status, `${r.violations}/3`])
-      ]);
+      if (!list.length) return;
+      const summaryRows = list.map((r, i) => `<tr><td style="text-align:center;font-weight:700;">${i+1}</td><td style="font-weight:700;">${escapeHtml(r.studentName)}</td><td>${escapeHtml(r.presetTitle)}</td><td style="font-weight:800;">${r.score}/100</td><td>${r.earnedPoints}/${r.totalQuestions}</td><td style="font-weight:700;color:${r.status==='LULUS'?'#047857':r.status==='DISKUALIFIKASI'?'#BE123C':'#B45309'};">${escapeHtml(r.status)}</td><td>${r.violations}/3</td><td>${escapeHtml(r.dateFormatted)}</td></tr>`).join('');
+      const summaryTable = `<section style="background:#FFF;border:2px solid #BAE6FD;border-radius:20px;padding:24px;margin-bottom:28px;"><h2 style="margin:0 0 12px;font-size:18px;">Ringkasan Semua Siswa (${list.length} Catatan)</h2><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:#E0F2FE;"><th>No</th><th>Nama Siswa</th><th>Paket</th><th>Skor</th><th>Poin</th><th>Status</th><th>Pelanggaran</th><th>Tanggal</th></tr></thead><tbody>${summaryRows}</tbody></table></div></section>`;
+      const doc = wrapReportDocument('Rekap Hasil Siswa — Ujian Matematika Kelas X', `Total ${list.length} hasil siswa ditampilkan langsung dalam satu halaman`, summaryTable + list.map(buildReportSectionHtml).join(''));
+      triggerHtmlDownload(`rekap-hasil-siswa-${new Date().toISOString().slice(0,10)}.html`, doc);
     }
+
     function renderHistoryPanel() {
       const list = getHistory();
       const el = $('history-panel');
@@ -941,31 +1057,173 @@
       el.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
           <div>
-            <h2 style="margin:0;font-size:1.2rem;">📊 Rekap Hasil Siswa (${list.length} Catatan)</h2>
-            <div style="font-size:0.78rem;color:#64748B;">Tersimpan otomatis di browser ini dan siap diunduh ke Excel (.CSV).</div>
+            <h2 style="margin:0;font-size:1.2rem;">📄 Rekap Hasil Siswa (${list.length} Catatan)</h2>
+            <div style="font-size:0.78rem;color:#64748B;">Hasil lengkap tersimpan otomatis &amp; langsung bisa dibuka atau diunduh sebagai halaman web (.HTML) / PDF.</div>
           </div>
           <div style="display:flex;gap:8px;">
-            <button id="btn-export-all" class="btn btn-mint" type="button" style="padding:9px 14px;font-size:0.85rem;">📥 Unduh Semua Hasil (.CSV)</button>
+            <button id="btn-export-all" class="btn btn-mint" type="button" style="padding:9px 14px;font-size:0.85rem;">📥 Unduh Rekap 1 Halaman (.HTML)</button>
             <button id="btn-clear-hist" class="btn btn-soft" type="button" style="padding:9px 12px;font-size:0.85rem;">🗑️</button>
           </div>
         </div>
         <div style="overflow-x:auto;">
           <table style="width:100%;border-collapse:collapse;font-size:0.86rem;text-align:left;">
             <thead><tr style="border-bottom:2px solid #F1F5F9;color:#64748B;font-size:0.78rem;">
-              <th style="padding:8px 6px;">Siswa</th><th style="padding:8px 6px;">Paket</th><th style="padding:8px 6px;">Skor</th><th style="padding:8px 6px;">Status</th><th style="padding:8px 6px;">Tanggal</th>
+              <th style="padding:8px 6px;">Siswa</th><th style="padding:8px 6px;">Paket</th><th style="padding:8px 6px;">Skor</th><th style="padding:8px 6px;">Status</th><th style="padding:8px 6px;">Tanggal</th><th style="padding:8px 6px;text-align:right;">Halaman Hasil</th>
             </tr></thead>
             <tbody>${list.slice(0,10).map(r => `<tr style="border-bottom:1px solid #F1F5F9;">
-              <td style="padding:8px 6px;font-weight:700;">${r.studentName}</td>
-              <td style="padding:8px 6px;color:#475569;">${r.presetTitle}</td>
+              <td style="padding:8px 6px;font-weight:700;">${escapeHtml(r.studentName)}</td>
+              <td style="padding:8px 6px;color:#475569;">${escapeHtml(r.presetTitle)}</td>
               <td class="mono" style="padding:8px 6px;font-weight:700;">${r.score}/100</td>
-              <td style="padding:8px 6px;font-weight:700;color:${r.status==='LULUS'?'#047857':r.status==='DISKUALIFIKASI'?'#BE123C':'#B45309'};">${r.status}</td>
-              <td style="padding:8px 6px;color:#64748B;">${r.dateFormatted}</td>
+              <td style="padding:8px 6px;font-weight:700;color:${r.status==='LULUS'?'#047857':r.status==='DISKUALIFIKASI'?'#BE123C':'#B45309'};">${escapeHtml(r.status)}</td>
+              <td style="padding:8px 6px;color:#64748B;">${escapeHtml(r.dateFormatted)}</td>
+              <td style="padding:8px 6px;text-align:right;white-space:nowrap;">
+                <button class="hist-view-btn" data-id="${r.id}" type="button" style="background:none;border:none;color:#0284C7;font-weight:700;cursor:pointer;margin-right:10px;">Buka Hasil</button>
+                <button class="hist-dl-btn" data-id="${r.id}" type="button" style="background:none;border:none;color:#059669;font-weight:700;cursor:pointer;">Unduh HTML</button>
+              </td>
             </tr>`).join('')}</tbody>
           </table>
         </div>
       `;
-      $('btn-export-all').onclick = () => { Sound.pop(); exportAllCSV(); };
+      $('btn-export-all').onclick = () => { Sound.pop(); exportAllHTML(); };
       $('btn-clear-hist').onclick = () => { localStorage.removeItem(STORAGE_KEY); renderHistoryPanel(); };
+      document.querySelectorAll('.hist-view-btn').forEach(btn => {
+        btn.onclick = () => {
+          const found = list.find(x => String(x.id) === btn.dataset.id);
+          if (found) { Sound.pop(); renderResultPage(found, true); }
+        };
+      });
+      document.querySelectorAll('.hist-dl-btn').forEach(btn => {
+        btn.onclick = () => {
+          const found = list.find(x => String(x.id) === btn.dataset.id);
+          if (found) { Sound.pop(); exportStudentHTML(found); }
+        };
+      });
+    }
+
+    function renderResultPage(rec, fromHistory) {
+      showScreen('result');
+      const score = rec.score;
+      const passed = score >= 78 && rec.status !== 'DISKUALIFIKASI';
+      const today = new Intl.DateTimeFormat('id-ID', { day:'numeric', month:'long', year:'numeric' }).format(new Date());
+      const benar = rec.details.filter(d => d.status === 'Benar').length;
+      const sebagian = rec.details.filter(d => d.status === 'Sebagian').length;
+      const salah = rec.details.filter(d => d.status === 'Salah').length;
+      const kosong = rec.details.filter(d => d.status === 'Kosong').length;
+
+      let heroHtml = '';
+      if (passed) {
+        if (!fromHistory) { Sound.victory(); launchConfetti(); }
+        heroHtml = `
+          <div class="card no-print" style="background:linear-gradient(135deg,#ECFDF5,#FEF9C3,#E0F2FE);border-color:#6EE7B7;text-align:center;">
+            ${mascotSVG('party', 'Aseeeek! Kucing Mochi ikut joget dangdut!', 110)}
+            <h1 style="font-size:2rem;color:#065F46;margin:14px 0 8px;">GOKIL! Nilaimu ${score}! Otakmu memang encer bagaikan air es! 🥳🎉</h1>
+            <p style="margin:0;color:#334155;">Selamat ${escapeHtml(rec.studentName)}! Kamu sukses tembus KKM 78 dengan nilai <strong>${score}/100</strong> (${rec.earnedPoints} dari ${rec.totalQuestions} poin). Semua hasil &amp; pembahasan ada lengkap di halaman ini!</p>
+          </div>
+          <div class="certificate">
+            <div class="certificate-inner">
+              <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.12em;color:#0369A1;">SERTIFIKAT KELULUSAN RESMI ANTI-NYONTEK</div>
+              <h2 style="font-size:1.75rem;margin:6px 0 14px;">Sertifikat Juara Matematika Kelas X</h2>
+              <div style="font-size:0.9rem;color:#64748B;">Diberikan dengan penuh hormat kepada:</div>
+              <div class="font-display" style="font-size:2.1rem;font-weight:700;color:#DB2777;margin:6px 0 12px;">${escapeHtml(rec.studentName)}</div>
+              <p style="max-width:500px;margin:0 auto 18px;color:#334155;">Telah menaklukkan <strong>${escapeHtml(rec.presetTitle)}</strong> dengan skor akhir <strong>${score}/100</strong> pada tanggal <strong>${escapeHtml(rec.dateFormatted || today)}</strong>.</p>
+              <div style="display:flex;justify-content:center;gap:28px;flex-wrap:wrap;border-top:1px solid #E2E8F0;padding-top:14px;">
+                <div><small style="color:#64748B;">Skor Akhir</small><div class="mono" style="font-size:1.4rem;font-weight:700;color:#047857;">${score} / 100</div></div>
+                <div><small style="color:#64748B;">Tanggal Ujian</small><div style="font-weight:700;">${escapeHtml(rec.dateFormatted || today)}</div></div>
+                <div><small style="color:#64748B;">Pengesahan</small><div style="font-weight:700;">Kucing Mochi 🐾</div></div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        if (!fromHistory) Sound.sad();
+        const headingText = rec.status === 'DISKUALIFIKASI'
+          ? 'DISKUALIFIKASI KARENA KEBANYAKAN JALAN-JALAN! 🚓'
+          : `Waduh, nilaimu ${score}. Kurang dikit lagi padahal KKM-nya 78! Yuk jangan nyerah, coba lagi sampai tembus! 😂`;
+        heroHtml = `
+          <div class="card" style="background:linear-gradient(135deg,#FFF1F2,#FEF9C3,#E0F2FE);border-color:#FECDD3;text-align:center;padding:34px 24px;">
+            ${mascotSVG('crying', 'Huaaa jangan sedih, Mochi temenin ngulang ya! 😿', 110)}
+            <div class="mono" style="margin-top:14px;font-weight:700;color:#E11D48;">SKOR KAMU: ${score} / 100 · TARGET KKM: 78 · STATUS: ${escapeHtml(rec.status)}</div>
+            <h1 style="font-size:1.85rem;margin:10px 0;">${headingText}</h1>
+            <p style="max-width:560px;margin:0 auto 20px;color:#475569;">Cek rincian jawaban &amp; kunci benarmu langsung di bawah halaman ini, lalu klik ulang supaya soal &amp; opsi A-E diacak baru!</p>
+            ${!fromHistory ? `<div class="no-print"><button id="btn-retry-shuffle" class="btn btn-primary" style="font-size:1.05rem;padding:14px 24px;">🔄 Kerjakan Ulang (Demi Harga Diri!)</button></div>` : ''}
+          </div>
+        `;
+      }
+
+      $('screen-result').innerHTML = `
+        ${heroHtml}
+        <div class="no-print" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0;">
+          <button class="btn btn-sky" type="button" onclick="window.print()">🖨️ Cetak / Simpan PDF Halaman Ini</button>
+          <button id="btn-dl-html-res" class="btn btn-mint" type="button">📄 Unduh Halaman Hasil (.HTML)</button>
+          <button id="btn-back-home" class="btn btn-primary" type="button">🏠 Kembali ke Beranda</button>
+        </div>
+        <div class="card" style="margin-top:18px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #F1F5F9;padding-bottom:14px;margin-bottom:16px;">
+            <div>
+              <h2 style="margin:0 0 4px;font-size:1.35rem;">Laporan Lengkap Hasil Ujian — ${escapeHtml(rec.studentName)}</h2>
+              <div style="font-size:0.84rem;color:#64748B;">${escapeHtml(rec.presetTitle)} · ${escapeHtml(rec.dateFormatted)}</div>
+            </div>
+            <div style="padding:7px 14px;border-radius:12px;font-weight:800;font-size:0.85rem;background:${passed?'#D1FAE5':'#FFE4E6'};color:${passed?'#065F46':'#9F1239'};">
+              ${escapeHtml(rec.status)} (KKM 78)
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-bottom:20px;">
+            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:12px;"><div style="font-size:0.75rem;color:#64748B;">Skor Akhir</div><div class="mono" style="font-size:1.45rem;font-weight:800;">${score}/100</div></div>
+            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:12px;"><div style="font-size:0.75rem;color:#64748B;">Poin Total</div><div class="mono" style="font-size:1.35rem;font-weight:800;">${rec.earnedPoints}/${rec.totalQuestions}</div></div>
+            <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:14px;padding:12px;"><div style="font-size:0.75rem;color:#047857;">Benar Sempurna</div><div class="mono" style="font-size:1.45rem;font-weight:800;color:#065F46;">${benar}${sebagian>0?` (+${sebagian})`:''}</div></div>
+            <div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:14px;padding:12px;"><div style="font-size:0.75rem;color:#BE123C;">Salah / Kosong</div><div class="mono" style="font-size:1.45rem;font-weight:800;color:#9F1239;">${salah} / ${kosong}</div></div>
+            <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:12px;"><div style="font-size:0.75rem;color:#92400E;">Pelanggaran</div><div class="mono" style="font-size:1.45rem;font-weight:800;color:#78350F;">${rec.violations}/3</div></div>
+            <div style="background:#F0F9FF;border:1px solid #BAE6FD;border-radius:14px;padding:12px;"><div style="font-size:0.75rem;color:#0369A1;">Durasi</div><div style="font-size:0.9rem;font-weight:800;color:#0C4A6E;margin-top:4px;">${formatDur(rec.durationUsedSec)}</div></div>
+          </div>
+          <h3 style="margin:0 0 12px;font-size:1.1rem;">Rincian Jawaban &amp; Kunci Benar (${rec.details.length} Soal)</h3>
+          <div id="result-details-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      `;
+
+      const listEl = $('result-details-list');
+      rec.details.forEach(d => {
+        const isPerfect = d.status === 'Benar';
+        const isPartial = d.status === 'Sebagian';
+        const box = document.createElement('div');
+        box.style.cssText = `padding:14px 16px;border-radius:16px;border:2px solid ${isPerfect?'#A7F3D0':isPartial?'#FDE68A':'#FECDD3'};background:${isPerfect?'#ECFDF5':isPartial?'#FFFBEB':'#FFF1F2'};`;
+
+        const head = document.createElement('div');
+        head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.78rem;font-weight:700;margin-bottom:6px;';
+        const leftMeta = document.createElement('span');
+        leftMeta.style.color = '#475569';
+        leftMeta.textContent = `Soal ${d.no} · ${d.track} #${d.pdf} · ${d.topic}`;
+        const rightSt = document.createElement('span');
+        rightSt.style.color = isPerfect ? '#047857' : isPartial ? '#B45309' : '#BE123C';
+        rightSt.textContent = d.status;
+        head.appendChild(leftMeta); head.appendChild(rightSt);
+        box.appendChild(head);
+
+        if (d.prompt) {
+          const pDiv = document.createElement('div');
+          pDiv.style.cssText = 'font-size:0.95rem;font-weight:600;color:#0F172A;margin-bottom:8px;';
+          pDiv.appendChild(buildMathFragment(d.prompt));
+          box.appendChild(pDiv);
+        }
+
+        const ansGrid = document.createElement('div');
+        ansGrid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;font-size:0.84rem;';
+        const stuDiv = document.createElement('div');
+        stuDiv.innerHTML = '<strong>Jawaban Siswa:</strong> ';
+        stuDiv.appendChild(buildMathFragment(d.student));
+        const keyDiv = document.createElement('div');
+        keyDiv.style.color = '#065F46';
+        keyDiv.innerHTML = '<strong>Kunci Benar:</strong> ';
+        keyDiv.appendChild(buildMathFragment(d.correct));
+        ansGrid.appendChild(stuDiv); ansGrid.appendChild(keyDiv);
+        box.appendChild(ansGrid);
+
+        listEl.appendChild(box);
+      });
+
+      const retryBtn = $('btn-retry-shuffle');
+      if (retryBtn) retryBtn.onclick = () => startExam(true);
+      $('btn-dl-html-res').onclick = () => { Sound.pop(); exportStudentHTML(rec); };
+      $('btn-back-home').onclick = () => { Sound.pop(); renderHistoryPanel(); showScreen('welcome'); };
     }
 
     function finishExam() {
@@ -973,65 +1231,9 @@
       exitFS();
       state.modalOpen = false;
       $('modal-warning').classList.add('hidden');
-      showScreen('result');
-
       const rec = buildRecord();
       saveHistory(rec);
-      const score = rec.score;
-      const today = new Intl.DateTimeFormat('id-ID', { day:'numeric', month:'long', year:'numeric' }).format(new Date());
-      const pName = rec.presetTitle;
-
-      if (score >= 78) {
-        Sound.victory();
-        launchConfetti();
-        $('screen-result').innerHTML = `
-          <div class="card no-print" style="background:linear-gradient(135deg,#ECFDF5,#FEF9C3,#E0F2FE);border-color:#6EE7B7;text-align:center;">
-            ${mascotSVG('party', 'Aseeeek! Kucing Mochi ikut joget dangdut!', 110)}
-            <h1 style="font-size:2rem;color:#065F46;margin:14px 0 8px;">GOKIL! Nilaimu ${score}! Otakmu memang encer bagaikan air es! 🥳🎉</h1>
-            <p style="margin:0;color:#334155;">Selamat ${state.name}! Kamu sukses tembus KKM 78 dengan nilai <strong>${score}/100</strong>.</p>
-          </div>
-          <div class="certificate">
-            <div class="certificate-inner">
-              <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.12em;color:#0369A1;">SERTIFIKAT KELULUSAN RESMI ANTI-NYONTEK</div>
-              <h2 style="font-size:1.75rem;margin:6px 0 14px;">Sertifikat Juara Matematika Kelas X</h2>
-              <div style="font-size:0.9rem;color:#64748B;">Diberikan dengan penuh hormat kepada:</div>
-              <div class="font-display" style="font-size:2.1rem;font-weight:700;color:#DB2777;margin:6px 0 12px;">${state.name}</div>
-              <p style="max-width:500px;margin:0 auto 18px;color:#334155;">Telah menaklukkan <strong>${pName}</strong> dengan skor akhir <strong>${score}/100</strong> pada tanggal <strong>${today}</strong>.</p>
-              <div style="display:flex;justify-content:center;gap:28px;flex-wrap:wrap;border-top:1px solid #E2E8F0;padding-top:14px;">
-                <div><small style="color:#64748B;">Skor Akhir</small><div class="mono" style="font-size:1.4rem;font-weight:700;color:#047857;">${score} / 100</div></div>
-                <div><small style="color:#64748B;">Tanggal Ujian</small><div style="font-weight:700;">${today}</div></div>
-                <div><small style="color:#64748B;">Pengesahan</small><div style="font-weight:700;">Kucing Mochi 🐾</div></div>
-              </div>
-            </div>
-          </div>
-          <div class="no-print" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px;">
-            <button class="btn btn-sky" onclick="window.print()">🖨️ Cetak Sertifikat</button>
-            <button id="btn-dl-csv-pass" class="btn btn-mint" type="button">📥 Unduh Hasil Siswa (.CSV)</button>
-            <button class="btn btn-primary" onclick="location.reload()">🏠 Kembali ke Beranda</button>
-          </div>
-        `;
-        $('btn-dl-csv-pass').onclick = () => { Sound.pop(); exportStudentCSV(rec); };
-      } else {
-        Sound.sad();
-        $('screen-result').innerHTML = `
-          <div class="card" style="background:linear-gradient(135deg,#FFF1F2,#FEF9C3,#E0F2FE);border-color:#FECDD3;text-align:center;padding:36px 24px;">
-            ${mascotSVG('crying', 'Huaaa jangan sedih, Mochi temenin ngulang ya! 😿', 110)}
-            <div class="mono" style="margin-top:14px;font-weight:700;color:#E11D48;">SKOR KAMU: ${score} / 100 · TARGET KKM: 78</div>
-            <h1 style="font-size:1.85rem;margin:10px 0;">Waduh, nilaimu ${score}. Kurang dikit lagi padahal KKM-nya 78! Yuk jangan nyerah, coba lagi sampai tembus! 😂</h1>
-            <p style="max-width:540px;margin:0 auto 22px;color:#475569;">Biar makin jago (dan nggak sekadar hafalin posisi A/B/C/D), urutan soal &amp; opsi jawaban bakal diacak ulang ya!</p>
-            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-              <button id="btn-retry-shuffle" class="btn btn-primary" style="font-size:1.05rem;padding:14px 24px;">
-                🔄 Kerjakan Ulang (Demi Harga Diri!)
-              </button>
-              <button id="btn-dl-csv-fail" class="btn btn-mint" style="font-size:1rem;padding:14px 20px;">
-                📥 Unduh Hasil Siswa (.CSV)
-              </button>
-            </div>
-          </div>
-        `;
-        $('btn-retry-shuffle').onclick = () => startExam(true);
-        $('btn-dl-csv-fail').onclick = () => { Sound.pop(); exportStudentCSV(rec); };
-      }
+      renderResultPage(rec, false);
     }
 
     function triggerViolation(reason) {
@@ -1052,18 +1254,20 @@
         saveHistory(dqRec);
         showScreen('disqualified');
         $('screen-disqualified').innerHTML = `
-          <div class="card" style="background:#FFF1F2;border:4px solid #FDA4AF;text-align:center;padding:38px 24px;max-width:620px;margin:0 auto;">
+          <div class="card" style="background:#FFF1F2;border:4px solid #FDA4AF;text-align:center;padding:38px 24px;max-width:650px;margin:0 auto;">
             ${mascotSVG('crying', 'Sirene bunyi terus! Kamu diangkut mobil patroli! 🚓', 110)}
             <h1 style="color:#9F1239;font-size:2rem;margin:16px 0 10px;">DISKUALIFIKASI KARENA KEBANYAKAN JALAN-JALAN! 🚓</h1>
-            <p style="color:#334155;margin:0 0 22px;">Aduh ${state.name}, kamu keluar tab/layar lebih dari 3 kali nih. Ujian otomatis dihentikan!</p>
+            <p style="color:#334155;margin:0 0 22px;">Aduh ${escapeHtml(state.name)}, kamu keluar tab/layar lebih dari 3 kali nih. Ujian otomatis dihentikan!</p>
             <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
               <button id="btn-dq-retry" class="btn btn-primary" style="font-size:1.05rem;">🔄 Mulai Ulang (Janji Gak Kabur!)</button>
-              <button id="btn-dl-csv-dq" class="btn btn-mint" style="font-size:1rem;">📥 Unduh Berita Acara (.CSV)</button>
+              <button id="btn-dq-view" class="btn btn-sky" style="font-size:1rem;">📊 Buka Hasil 1 Halaman</button>
+              <button id="btn-dl-html-dq" class="btn btn-mint" style="font-size:1rem;">📄 Unduh Berita Acara (.HTML)</button>
             </div>
           </div>
         `;
         $('btn-dq-retry').onclick = () => startExam(true);
-        $('btn-dl-csv-dq').onclick = () => { Sound.pop(); exportStudentCSV(dqRec); };
+        $('btn-dq-view').onclick = () => { Sound.pop(); renderResultPage(dqRec, true); };
+        $('btn-dl-html-dq').onclick = () => { Sound.pop(); exportStudentHTML(dqRec); };
       } else {
         Sound.siren();
         state.modalOpen = true;

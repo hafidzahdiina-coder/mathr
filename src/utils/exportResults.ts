@@ -3,6 +3,7 @@ export interface StudentQuestionDetail {
   trackLabel: string;
   pdfNumber: number;
   topic: string;
+  prompt: string;
   studentAnswer: string;
   correctAnswer: string;
   status: 'Benar' | 'Sebagian' | 'Salah' | 'Kosong';
@@ -26,17 +27,17 @@ export interface StudentResultRecord {
 
 const STORAGE_KEY = 'psas_matematika_x_history_v1';
 
-function escapeCsvCell(value: string | number): string {
-  const str = String(value ?? '');
-  if (/[",\n\r]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
+function escapeHtml(value: string | number): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-function triggerCsvDownload(filename: string, rows: (string | number)[][]): void {
-  const csvBody = rows.map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');
-  const blob = new Blob(['\uFEFF' + csvBody], { type: 'text/csv;charset=utf-8;' });
+function triggerHtmlDownload(filename: string, htmlContent: string): void {
+  const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -80,72 +81,178 @@ export function clearResultHistory(): void {
 export function formatDuration(seconds: number): string {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
-  return `${mins}m ${secs}d`;
+  return `${mins} menit ${secs} detik`;
 }
 
-export function downloadStudentResultCSV(record: StudentResultRecord): void {
-  const safeName = record.studentName
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/gi, '-')
-    .replace(/^-|-$/g, '') || 'siswa';
+export function downloadStudentResultHTML(record: StudentResultRecord): void {
+  const safeName =
+    record.studentName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/gi, '-')
+      .replace(/^-|-$/g, '') || 'siswa';
 
-  const rows: (string | number)[][] = [
-    ['LAPORAN HASIL UJIAN MATEMATIKA KELAS X'],
-    ['Nama Siswa', record.studentName],
-    ['Paket Ujian', record.presetTitle],
-    ['Tanggal & Waktu', record.dateFormatted],
-    ['Skor Akhir (0-100)', record.score],
-    ['Poin Diperoleh', `${record.earnedPoints} / ${record.totalQuestions}`],
-    ['Status Kelulusan (KKM 78)', record.status],
-    ['Pelanggaran Layar', `${record.violations} / 3`],
-    ['Percobaan Ke', record.attemptCount],
-    ['Durasi Pengerjaan', formatDuration(record.durationUsedSec)],
-    [],
-    ['No Soal', 'Sumber Kurikulum', 'No PDF', 'Topik', 'Jawaban Siswa', 'Kunci Benar', 'Status'],
-    ...record.details.map((d) => [
-      d.no,
-      d.trackLabel,
-      d.pdfNumber,
-      d.topic,
-      d.studentAnswer,
-      d.correctAnswer,
-      d.status,
-    ]),
-  ];
+  const benarCount = record.details.filter((d) => d.status === 'Benar').length;
+  const sebagianCount = record.details.filter((d) => d.status === 'Sebagian').length;
+  const salahCount = record.details.filter((d) => d.status === 'Salah').length;
+  const kosongCount = record.details.filter((d) => d.status === 'Kosong').length;
 
-  triggerCsvDownload(`hasil-ujian-${safeName}.csv`, rows);
+  const statusBadgeColor =
+    record.status === 'LULUS'
+      ? '#047857;background:#D1FAE5;border-color:#6EE7B7'
+      : record.status === 'DISKUALIFIKASI'
+      ? '#BE123C;background:#FFE4E6;border-color:#FDA4AF'
+      : '#B45309;background:#FEF3C7;border-color:#FCD34D';
+
+  const rowsHtml = record.details
+    .map((d) => {
+      const rowColor =
+        d.status === 'Benar'
+          ? '#047857;background:#ECFDF5'
+          : d.status === 'Sebagian'
+          ? '#B45309;background:#FFFBEB'
+          : '#BE123C;background:#FFF1F2';
+      return `
+        <tr>
+          <td style="text-align:center;font-weight:700;">${d.no}</td>
+          <td>${escapeHtml(d.trackLabel)} #${d.pdfNumber}<br><small style="color:#64748B;">${escapeHtml(d.topic)}</small></td>
+          <td>${escapeHtml(d.prompt || '-')}</td>
+          <td>${escapeHtml(d.studentAnswer)}</td>
+          <td style="color:#065F46;font-weight:600;">${escapeHtml(d.correctAnswer)}</td>
+          <td style="text-align:center;"><span style="display:inline-block;padding:4px 10px;border-radius:10px;font-weight:700;font-size:12px;color:${rowColor};">${escapeHtml(d.status)}</span></td>
+        </tr>`;
+    })
+    .join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hasil Ujian Matematika - ${escapeHtml(record.studentName)}</title>
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background:#FFFDF7; color:#1E293B; margin:0; padding:24px 16px; }
+    .wrap { max-width:960px; margin:0 auto; background:#FFFFFF; border:2px solid #E2E8F0; border-radius:24px; padding:28px; }
+    h1 { margin:0 0 6px; font-size:24px; }
+    .meta { color:#64748B; font-size:14px; margin-bottom:20px; }
+    .summary { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:24px; }
+    .box { background:#F8FAFC; border:1.5px solid #E2E8F0; border-radius:16px; padding:14px; }
+    .box small { display:block; color:#64748B; font-size:12px; margin-bottom:4px; }
+    .box strong { font-size:18px; }
+    table { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:12px; }
+    th, td { border:1px solid #E2E8F0; padding:10px 10px; text-align:left; vertical-align:top; }
+    th { background:#F1F5F9; font-size:12px; text-transform:uppercase; color:#475569; }
+    .print-btn { margin-top:18px; padding:10px 18px; border-radius:12px; border:0; background:#38BDF8; color:#0F172A; font-weight:700; cursor:pointer; }
+    @media print { .print-btn { display:none; } body { background:#FFF; padding:0; } .wrap { border:0; padding:0; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+      <div>
+        <h1>Laporan Hasil Ujian Matematika Kelas X</h1>
+        <div class="meta">${escapeHtml(record.presetTitle)} · ${escapeHtml(record.dateFormatted)}</div>
+      </div>
+      <div style="padding:8px 16px;border-radius:14px;border:2px solid;font-weight:800;color:${statusBadgeColor};">
+        ${escapeHtml(record.status)} (KKM 78)
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="box"><small>Nama Siswa</small><strong>${escapeHtml(record.studentName)}</strong></div>
+      <div class="box"><small>Skor Akhir</small><strong>${record.score} / 100</strong></div>
+      <div class="box"><small>Poin Benar</small><strong>${record.earnedPoints} / ${record.totalQuestions}</strong></div>
+      <div class="box"><small>Rincian Soal</small><strong>${benarCount} Benar${sebagianCount ? ` · ${sebagianCount} Sebagian` : ''} · ${salahCount} Salah · ${kosongCount} Kosong</strong></div>
+      <div class="box"><small>Pelanggaran Layar</small><strong>${record.violations} / 3</strong></div>
+      <div class="box"><small>Durasi Pengerjaan</small><strong>${escapeHtml(formatDuration(record.durationUsedSec))}</strong></div>
+    </div>
+
+    <h2 style="font-size:18px;margin:0 0 8px;">Rincian Jawaban Per Soal</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:45px;text-align:center;">No</th>
+          <th style="width:160px;">Kurikulum &amp; Topik</th>
+          <th>Pertanyaan</th>
+          <th style="width:170px;">Jawaban Siswa</th>
+          <th style="width:170px;">Kunci Benar</th>
+          <th style="width:95px;text-align:center;">Status</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+
+    <button class="print-btn" onclick="window.print()">Cetak / Simpan PDF Halaman Ini</button>
+  </div>
+</body>
+</html>`;
+
+  triggerHtmlDownload(`hasil-ujian-${safeName}.html`, html);
 }
 
-export function downloadAllStudentsCSV(records: StudentResultRecord[]): void {
-  const rows: (string | number)[][] = [
-    [
-      'No',
-      'Tanggal & Waktu',
-      'Nama Siswa',
-      'Paket Ujian',
-      'Skor (0-100)',
-      'Poin',
-      'Total Soal',
-      'Status (KKM 78)',
-      'Pelanggaran',
-      'Percobaan Ke',
-      'Durasi',
-    ],
-    ...records.map((r, idx) => [
-      idx + 1,
-      r.dateFormatted,
-      r.studentName,
-      r.presetTitle,
-      r.score,
-      r.earnedPoints,
-      r.totalQuestions,
-      r.status,
-      `${r.violations}/3`,
-      r.attemptCount,
-      formatDuration(r.durationUsedSec),
-    ]),
-  ];
+export function downloadAllStudentsHTML(records: StudentResultRecord[]): void {
+  const rowsHtml = records
+    .map(
+      (r, idx) => `
+      <tr>
+        <td style="text-align:center;">${idx + 1}</td>
+        <td><strong>${escapeHtml(r.studentName)}</strong></td>
+        <td>${escapeHtml(r.presetTitle)}</td>
+        <td style="text-align:center;font-weight:700;">${r.score} / 100</td>
+        <td style="text-align:center;">${r.earnedPoints} / ${r.totalQuestions}</td>
+        <td style="text-align:center;font-weight:700;color:${
+          r.status === 'LULUS' ? '#047857' : r.status === 'DISKUALIFIKASI' ? '#BE123C' : '#B45309'
+        };">${escapeHtml(r.status)}</td>
+        <td style="text-align:center;">${r.violations}/3</td>
+        <td>${escapeHtml(formatDuration(r.durationUsedSec))}</td>
+        <td>${escapeHtml(r.dateFormatted)}</td>
+      </tr>`
+    )
+    .join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekap Hasil Semua Siswa - Ujian Matematika Kelas X</title>
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background:#FFFDF7; color:#1E293B; margin:0; padding:24px 16px; }
+    .wrap { max-width:1040px; margin:0 auto; background:#FFFFFF; border:2px solid #E2E8F0; border-radius:24px; padding:28px; }
+    h1 { margin:0 0 6px; font-size:24px; }
+    table { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:16px; }
+    th, td { border:1px solid #E2E8F0; padding:10px; text-align:left; }
+    th { background:#F1F5F9; font-size:12px; text-transform:uppercase; color:#475569; }
+    .print-btn { margin-top:18px; padding:10px 18px; border-radius:12px; border:0; background:#38BDF8; color:#0F172A; font-weight:700; cursor:pointer; }
+    @media print { .print-btn { display:none; } body { background:#FFF; padding:0; } .wrap { border:0; padding:0; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Rekap Hasil Ujian Matematika Kelas X (${records.length} Siswa)</h1>
+    <div style="color:#64748B;font-size:14px;">Dicetak pada ${escapeHtml(
+      new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeStyle: 'short' }).format(new Date())
+    )}</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px;text-align:center;">No</th>
+          <th>Nama Siswa</th>
+          <th>Paket Ujian</th>
+          <th style="text-align:center;">Skor</th>
+          <th style="text-align:center;">Poin</th>
+          <th style="text-align:center;">Status (KKM 78)</th>
+          <th style="text-align:center;">Pelanggaran</th>
+          <th>Durasi</th>
+          <th>Tanggal</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <button class="print-btn" onclick="window.print()">Cetak / Simpan PDF Rekap Ini</button>
+  </div>
+</body>
+</html>`;
 
   const todaySlug = new Date().toISOString().slice(0, 10);
-  triggerCsvDownload(`rekap-nilai-siswa-${todaySlug}.csv`, rows);
+  triggerHtmlDownload(`rekap-hasil-siswa-${todaySlug}.html`, html);
 }
