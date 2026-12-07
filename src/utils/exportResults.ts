@@ -7,6 +7,8 @@ export interface StudentQuestionDetail {
   studentAnswer: string;
   correctAnswer: string;
   status: 'Benar' | 'Sebagian' | 'Salah' | 'Kosong';
+  pointEarned?: number;
+  teacherCorrected?: boolean;
 }
 
 export interface StudentResultRecord {
@@ -22,6 +24,7 @@ export interface StudentResultRecord {
   violations: number;
   attemptCount: number;
   durationUsedSec: number;
+  teacherEdited?: boolean;
   details: StudentQuestionDetail[];
 }
 
@@ -68,6 +71,21 @@ export function saveResultToHistory(record: StudentResultRecord): StudentResultR
     // Ignore storage quota errors
   }
   return updated;
+}
+
+export function updateRecordInHistory(updatedRecord: StudentResultRecord): StudentResultRecord[] {
+  const existing = loadResultHistory();
+  const idx = existing.findIndex((r) => r.id === updatedRecord.id);
+  const next =
+    idx >= 0
+      ? existing.map((r) => (r.id === updatedRecord.id ? updatedRecord : r))
+      : [updatedRecord, ...existing].slice(0, 200);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota errors
+  }
+  return next;
 }
 
 export function clearResultHistory(): void {
@@ -130,19 +148,19 @@ export function downloadStudentResultHTML(record: StudentResultRecord): void {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hasil Ujian Matematika - ${escapeHtml(record.studentName)}</title>
   <style>
-    body { font-family: 'Segoe UI', system-ui, sans-serif; background:#FFFDF7; color:#1E293B; margin:0; padding:24px 16px; }
-    .wrap { max-width:960px; margin:0 auto; background:#FFFFFF; border:2px solid #E2E8F0; border-radius:24px; padding:28px; }
-    h1 { margin:0 0 6px; font-size:24px; }
-    .meta { color:#64748B; font-size:14px; margin-bottom:20px; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background:#EEF6FC; color:#0B2545; margin:0; padding:24px 16px; }
+    .wrap { max-width:960px; margin:0 auto; background:#FFFFFF; border:2px solid #BAE6FD; border-radius:24px; padding:28px; box-shadow:0 12px 30px -16px rgba(3,105,161,0.2); }
+    h1 { margin:0 0 6px; font-size:24px; color:#0B2545; }
+    .meta { color:#4B6B8A; font-size:14px; margin-bottom:20px; }
     .summary { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:24px; }
-    .box { background:#F8FAFC; border:1.5px solid #E2E8F0; border-radius:16px; padding:14px; }
-    .box small { display:block; color:#64748B; font-size:12px; margin-bottom:4px; }
-    .box strong { font-size:18px; }
+    .box { background:#F0F7FF; border:1.5px solid #BAE6FD; border-radius:16px; padding:14px; }
+    .box small { display:block; color:#0369A1; font-size:12px; margin-bottom:4px; font-weight:600; }
+    .box strong { font-size:18px; color:#0B2545; }
     table { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:12px; }
-    th, td { border:1px solid #E2E8F0; padding:10px 10px; text-align:left; vertical-align:top; }
-    th { background:#F1F5F9; font-size:12px; text-transform:uppercase; color:#475569; }
-    .print-btn { margin-top:18px; padding:10px 18px; border-radius:12px; border:0; background:#38BDF8; color:#0F172A; font-weight:700; cursor:pointer; }
-    @media print { .print-btn { display:none; } body { background:#FFF; padding:0; } .wrap { border:0; padding:0; } }
+    th, td { border:1px solid #CBE4FA; padding:10px 10px; text-align:left; vertical-align:top; }
+    th { background:#E0F2FE; font-size:12px; text-transform:uppercase; color:#075985; }
+    .print-btn { margin-top:18px; padding:10px 18px; border-radius:12px; border:0; background:#0284C7; color:#FFFFFF; font-weight:700; cursor:pointer; }
+    @media print { .print-btn { display:none; } body { background:#FFF; padding:0; } .wrap { border:0; box-shadow:none; padding:0; } }
   </style>
 </head>
 <body>
@@ -216,14 +234,14 @@ export function downloadAllStudentsHTML(records: StudentResultRecord[]): void {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rekap Hasil Semua Siswa - Ujian Matematika Kelas X</title>
   <style>
-    body { font-family: 'Segoe UI', system-ui, sans-serif; background:#FFFDF7; color:#1E293B; margin:0; padding:24px 16px; }
-    .wrap { max-width:1040px; margin:0 auto; background:#FFFFFF; border:2px solid #E2E8F0; border-radius:24px; padding:28px; }
-    h1 { margin:0 0 6px; font-size:24px; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background:#EEF6FC; color:#0B2545; margin:0; padding:24px 16px; }
+    .wrap { max-width:1040px; margin:0 auto; background:#FFFFFF; border:2px solid #BAE6FD; border-radius:24px; padding:28px; box-shadow:0 12px 30px -16px rgba(3,105,161,0.2); }
+    h1 { margin:0 0 6px; font-size:24px; color:#0B2545; }
     table { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:16px; }
-    th, td { border:1px solid #E2E8F0; padding:10px; text-align:left; }
-    th { background:#F1F5F9; font-size:12px; text-transform:uppercase; color:#475569; }
-    .print-btn { margin-top:18px; padding:10px 18px; border-radius:12px; border:0; background:#38BDF8; color:#0F172A; font-weight:700; cursor:pointer; }
-    @media print { .print-btn { display:none; } body { background:#FFF; padding:0; } .wrap { border:0; padding:0; } }
+    th, td { border:1px solid #CBE4FA; padding:10px; text-align:left; }
+    th { background:#E0F2FE; font-size:12px; text-transform:uppercase; color:#075985; }
+    .print-btn { margin-top:18px; padding:10px 18px; border-radius:12px; border:0; background:#0284C7; color:#FFFFFF; font-weight:700; cursor:pointer; }
+    @media print { .print-btn { display:none; } body { background:#FFF; padding:0; } .wrap { border:0; box-shadow:none; padding:0; } }
   </style>
 </head>
 <body>

@@ -9,26 +9,28 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #FFFDF7;
-      --ink: #1E293B;
-      --muted: #64748B;
-      --yellow: #FDE047;
-      --yellow-dark: #CA8A04;
+      --bg: #EEF6FC;
+      --ink: #0B2545;
+      --muted: #475569;
+      --ocean: #0284C7;
+      --ocean-dark: #075985;
       --sky: #E0F2FE;
       --sky-strong: #38BDF8;
-      --pink: #FCE7F3;
-      --pink-strong: #F472B6;
-      --mint: #D1FAE5;
-      --mint-strong: #34D399;
+      --teal: #CCFBF1;
+      --teal-strong: #0D9488;
       --rose: #FFE4E6;
       --rose-strong: #F43F5E;
-      --border: #E2E8F0;
+      --border: #BAE6FD;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 10% 0%, rgba(56, 189, 248, 0.22) 0px, transparent 52%),
+        radial-gradient(at 90% 8%, rgba(6, 182, 212, 0.16) 0px, transparent 48%),
+        radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.12) 0px, transparent 55%);
       color: var(--ink);
       line-height: 1.5;
       overflow-x: hidden;
@@ -36,6 +38,10 @@
     h1, h2, h3, .font-display { font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif; }
     .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid #0284C7;
+      outline-offset: 2px;
+    }
 
     /* Header */
     header {
@@ -43,8 +49,8 @@
       top: 0;
       z-index: 30;
       background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(8px);
-      border-bottom: 2px solid #FDE68A;
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid #BAE6FD;
       padding: 12px 20px;
     }
     .header-inner {
@@ -59,6 +65,7 @@
       font-family: 'Fredoka', sans-serif;
       font-weight: 700;
       font-size: 1.2rem;
+      color: #0B2545;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -71,9 +78,9 @@
       font-size: 0.9rem;
       border: 2px solid;
     }
-    .badge-timer { background: var(--sky); border-color: #7DD3FC; color: #075985; }
+    .badge-timer { background: #E0F2FE; border-color: #7DD3FC; color: #075985; }
     .badge-timer.danger { background: var(--rose); border-color: #FDA4AF; color: #BE123C; }
-    .badge-warn { background: #FEF3C7; border-color: #FCD34D; color: #78350F; font-size: 0.8rem; }
+    .badge-warn { background: #F0F9FF; border-color: #BAE6FD; color: #0369A1; font-size: 0.8rem; }
 
     /* Buttons */
     .btn {
@@ -92,32 +99,48 @@
     .btn:hover:not(:disabled) { transform: translateY(-2px) scale(1.015); }
     .btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: #FACC15; border-bottom: 4px solid #CA8A04; color: #0F172A; }
-    .btn-sky { background: #38BDF8; border-bottom: 4px solid #0284C7; color: #0F172A; }
-    .btn-mint { background: #34D399; border-bottom: 4px solid #059669; color: #0F172A; }
+    .btn-primary { background: #0284C7; border-bottom: 4px solid #075985; color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: #0369A1; }
+    .btn-sky { background: #E0F2FE; border-color: #7DD3FC; border-bottom: 4px solid #38BDF8; color: #075985; }
+    .btn-mint { background: #0D9488; border-bottom: 4px solid #115E59; color: #FFFFFF; }
+    .btn-mint:hover:not(:disabled) { background: #0F766E; }
     .btn-rose { background: #F43F5E; border-bottom: 4px solid #BE123C; color: #FFFFFF; }
-    .btn-soft { background: #F1F5F9; border-color: #CBD5E1; color: #1E293B; }
-    .btn-icon { background: var(--pink); border-color: #F9A8D4; color: #9D174D; padding: 8px 12px; border-radius: 12px; }
+    .btn-soft { background: #F0F9FF; border-color: #BAE6FD; color: #0B2545; }
+    .btn-icon { background: #E0F2FE; border-color: #BAE6FD; color: #0369A1; padding: 8px 12px; border-radius: 12px; }
 
     /* Container & Cards */
     main { max-width: 1020px; margin: 0 auto; padding: 24px 16px 48px; }
     .card {
-      background: #FFFFFF;
+      background: rgba(255, 255, 255, 0.96);
       border: 2px solid var(--border);
       border-radius: 26px;
       padding: 24px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+      box-shadow: 0 10px 28px -14px rgba(3, 105, 161, 0.16);
     }
     .hero-card {
-      background: linear-gradient(135deg, #FEF9C3 0%, #E0F2FE 52%, #FCE7F3 100%);
-      border: 3px solid #FDE68A;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0B2545 0%, #0369A1 55%, #0891B2 100%);
+      border: 2px solid #0284C7;
       border-radius: 28px;
-      padding: 28px;
+      padding: 30px 28px 34px;
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 20px;
       align-items: center;
       margin-bottom: 24px;
+      color: #FFFFFF;
+      box-shadow: 0 18px 36px -16px rgba(11, 37, 69, 0.45);
+    }
+    .hero-wave {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 52px;
+      opacity: 0.22;
+      pointer-events: none;
     }
     .grid-2 { display: grid; grid-template-columns: 1.25fr 0.9fr; gap: 22px; align-items: start; }
     .exam-grid { display: grid; grid-template-columns: 1.8fr 1fr; gap: 22px; align-items: start; }
@@ -132,19 +155,20 @@
       border-radius: 16px;
       border: 2px solid #BAE6FD;
       background: #F0F9FF;
+      color: #0B2545;
       font-size: 1rem;
       font-family: inherit;
       font-weight: 600;
       outline: none;
     }
-    input[type="text"]:focus { border-color: #38BDF8; background: #FFFFFF; }
+    input[type="text"]:focus { border-color: #0284C7; background: #FFFFFF; }
 
     .preset-item {
       width: 100%;
       text-align: left;
       padding: 14px 16px;
       border-radius: 18px;
-      border: 2px solid #E2E8F0;
+      border: 2px solid #E0F2FE;
       background: #F8FAFC;
       cursor: pointer;
       display: flex;
@@ -152,13 +176,14 @@
       align-items: flex-start;
       gap: 10px;
       margin-bottom: 10px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
     }
-    .preset-item.active { background: #FEF9C3; border-color: #FACC15; transform: scale(1.01); }
-    .tab-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px; background: #F1F5F9; border: 2px solid #E2E8F0; border-radius: 16px; margin-bottom: 12px; }
-    .tab-btn { font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 0.88rem; padding: 10px 12px; border-radius: 12px; border: 2px solid transparent; background: transparent; color: #475569; cursor: pointer; transition: all 0.15s ease; }
-    .tab-btn.active-psas { background: #FFFFFF; color: #0F172A; border-color: #FCD34D; box-shadow: 0 2px 6px rgba(15,23,42,0.06); }
-    .tab-btn.active-materi { background: #FFFFFF; color: #065F46; border-color: #6EE7B7; box-shadow: 0 2px 6px rgba(15,23,42,0.06); }
+    .preset-item:hover { background: #F0F9FF; border-color: #7DD3FC; }
+    .preset-item.active { background: #E0F2FE; border-color: #0284C7; transform: scale(1.01); }
+    .tab-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px; background: #E0F2FE; border: 2px solid #BAE6FD; border-radius: 16px; margin-bottom: 12px; }
+    .tab-btn { font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 0.88rem; padding: 10px 12px; border-radius: 12px; border: 2px solid transparent; background: transparent; color: #075985; cursor: pointer; transition: all 0.15s ease; }
+    .tab-btn.active-psas { background: #0284C7; color: #FFFFFF; border-color: #0369A1; box-shadow: 0 3px 8px rgba(2,132,199,0.22); }
+    .tab-btn.active-materi { background: #0D9488; color: #FFFFFF; border-color: #0F766E; box-shadow: 0 3px 8px rgba(13,148,136,0.22); }
     @media (max-width: 540px) { .tab-switch { grid-template-columns: 1fr; } }
 
     /* Options */
@@ -176,22 +201,24 @@
       margin-bottom: 10px;
       font-size: 1rem;
       font-weight: 500;
+      color: #0B2545;
       user-select: none;
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, border-color 0.15s ease;
     }
-    .option-btn:hover { background: #FEFCE8; transform: translateY(-1px); }
-    .option-btn.selected { background: #E0F2FE; border-color: #38BDF8; font-weight: 700; }
+    .option-btn:hover { background: #F0F9FF; border-color: #7DD3FC; transform: translateY(-1px); }
+    .option-btn.selected { background: #E0F2FE; border-color: #0284C7; font-weight: 700; }
     .option-letter {
       width: 36px; height: 36px;
       border-radius: 11px;
-      border: 2px solid #CBD5E1;
+      border: 2px solid #BAE6FD;
       background: #FFFFFF;
+      color: #0369A1;
       display: flex; align-items: center; justify-content: center;
       font-family: 'Fredoka', sans-serif;
       font-weight: 700;
       flex-shrink: 0;
     }
-    .option-btn.selected .option-letter { background: #0EA5E9; border-color: #0284C7; color: #FFFFFF; }
+    .option-btn.selected .option-letter { background: #0284C7; border-color: #0369A1; color: #FFFFFF; }
 
     /* Nav grid */
     .num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-height: 230px; overflow-y: auto; }
@@ -200,11 +227,12 @@
       border-radius: 11px;
       border: 2px solid #E2E8F0;
       background: #F8FAFC;
+      color: #0B2545;
       font-weight: 700;
       cursor: pointer;
     }
-    .num-btn.current { background: #FDE047; border-color: #CA8A04; }
-    .num-btn.done { background: #D1FAE5; border-color: #34D399; color: #065F46; }
+    .num-btn.current { background: #0284C7; border-color: #075985; color: #FFFFFF; }
+    .num-btn.done { background: #CCFBF1; border-color: #2DD4BF; color: #0F766E; }
 
     /* Math formatting */
     .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.88em; line-height: 1.05; }
@@ -217,17 +245,17 @@
     @keyframes floatSlow { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
     @keyframes panicShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px) rotate(-3deg); } 75% { transform: translateX(6px) rotate(3deg); } }
     @keyframes partyHop { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
-    .mascot-box { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-    .mascot-ring { border-radius: 999px; border: 4px solid #FDE68A; background: #FEF3C7; padding: 8px; animation: floatSlow 3s ease-in-out infinite; }
+    .mascot-box { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; position: relative; z-index: 2; }
+    .mascot-ring { border-radius: 999px; border: 4px solid #7DD3FC; background: #E0F2FE; padding: 8px; animation: floatSlow 3s ease-in-out infinite; }
     .mascot-ring.panic { border-color: #FDA4AF; background: #FFE4E6; animation: panicShake 0.35s infinite; }
-    .mascot-ring.crying { border-color: #7DD3FC; background: #E0F2FE; }
-    .mascot-ring.party { border-color: #6EE7B7; background: #D1FAE5; animation: partyHop 0.8s infinite; }
-    .mascot-caption { background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 14px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600; max-width: 240px; }
+    .mascot-ring.crying { border-color: #67E8F9; background: #CFFAFE; }
+    .mascot-ring.party { border-color: #5EEAD4; background: #CCFBF1; animation: partyHop 0.8s infinite; }
+    .mascot-caption { background: #FFFFFF; border: 2px solid #BAE6FD; color: #0B2545; border-radius: 14px; padding: 6px 12px; font-size: 0.82rem; font-weight: 700; max-width: 240px; box-shadow: 0 4px 10px rgba(11,37,69,0.08); }
 
     /* Warning Modal */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 60;
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(11, 37, 69, 0.84);
       backdrop-filter: blur(4px);
       display: flex; align-items: center; justify-content: center;
       padding: 16px;
@@ -243,20 +271,25 @@
     }
     .certificate {
       background: #FFFFFF;
-      border: 4px solid #FCD34D;
+      border: 4px solid #0284C7;
       border-radius: 28px;
       padding: 28px;
       margin-top: 20px;
+      box-shadow: 0 14px 30px -14px rgba(2, 132, 199, 0.28);
     }
     .certificate-inner {
-      border: 2px dashed #7DD3FC;
+      border: 2px dashed #38BDF8;
       border-radius: 20px;
       padding: 26px;
       text-align: center;
-      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);
+      background: linear-gradient(180deg, #F0F9FF 0%, #FFFFFF 100%);
     }
     #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 45; }
     @media print { .no-print { display: none !important; } }
+    @media (prefers-reduced-motion: reduce) {
+      .mascot-ring { animation: none !important; }
+      .btn { transition: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -264,7 +297,7 @@
 
   <header class="no-print">
     <div class="header-inner">
-      <div class="brand">🧮 Ujian Matematika Seru Kelas X</div>
+      <div class="brand">🌊 Ujian Matematika Seru Kelas X</div>
       <div class="hud">
         <div id="hud-timer" class="badge-timer mono hidden">30:00</div>
         <div id="hud-warn" class="badge-warn mono hidden">Pelanggaran: 0/3</div>
@@ -277,15 +310,18 @@
     <!-- SCREEN: WELCOME -->
     <section id="screen-welcome">
       <div class="hero-card">
-        <div>
-          <div style="font-size:0.85rem;font-weight:700;color:#0369A1;margin-bottom:6px;">
+        <svg class="hero-wave" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,64 C180,120 360,8 560,64 C760,120 960,16 1200,64 L1200,120 L0,120 Z" fill="#FFFFFF" />
+        </svg>
+        <div style="position:relative;z-index:2;">
+          <div style="font-size:0.85rem;font-weight:700;color:#BAE6FD;margin-bottom:6px;letter-spacing:0.03em;">
             PSAS Matematika Kelas 10 · Akademik · Cambridge · Timur Tengah
           </div>
-          <h1 style="margin:0 0 10px;font-size:2rem;line-height:1.18;">
+          <h1 style="margin:0 0 10px;font-size:2rem;line-height:1.18;color:#FFFFFF;">
             Ayo Taklukkan Ujian Matematika Tanpa Ngantuk!
           </h1>
-          <p style="margin:0;color:#475569;max-width:600px;">
-            Target KKM-nya <strong style="color:#047857;">78</strong> ya! Kucing Mochi bakal nemenin kamu dari awal sampai dapet sertifikat kelulusan. Jangan lupa berdoa dulu!
+          <p style="margin:0;color:#E0F2FE;max-width:600px;">
+            Target KKM-nya <strong style="color:#5EEAD4;">78</strong> ya! Kucing Mochi bakal nemenin kamu dari awal sampai dapet sertifikat kelulusan. Jangan lupa berdoa dulu!
           </p>
         </div>
         <div id="welcome-mascot"></div>
@@ -306,7 +342,7 @@
             <button id="tab-psas" class="tab-btn active-psas" type="button">📝 Ujian PSAS (Kurikulum)</button>
             <button id="tab-materi" class="tab-btn" type="button">📚 Tugas Tambahan Per Materi</button>
           </div>
-          <div id="materi-callout" class="hidden" style="background:#ECFDF5;border:2px solid #A7F3D0;border-radius:14px;padding:10px 14px;font-size:0.84rem;color:#064E3B;margin-bottom:12px;">
+          <div id="materi-callout" class="hidden" style="background:#F0FDFA;border:2px solid #99F6E4;border-radius:14px;padding:10px 14px;font-size:0.84rem;color:#115E59;margin-bottom:12px;">
             <strong>Mode Pelengkap Nilai Tugas:</strong> Pilih materi yang masih kurang nilainya di bawah ini. Tiap materi berisi <strong>10 soal latihan terfokus</strong> (PG, PG Kompleks &amp; Benar/Salah) dengan KKM 78!
           </div>
           <div id="preset-list"></div>
@@ -326,8 +362,8 @@
               <li>Kalau nilai &lt; 78, soal &amp; opsi A-E akan diacak ulang pas kamu mengulang!</li>
             </ul>
           </div>
-          <div class="card" style="background:#ECFDF5;border-color:#A7F3D0;">
-            <h2 style="margin:0 0 8px;font-size:1.15rem;color:#065F46;">📚 Bank Soal &amp; Tugas Tambahan</h2>
+          <div class="card" style="background:#F0F9FF;border-color:#BAE6FD;">
+            <h2 style="margin:0 0 8px;font-size:1.15rem;color:#075985;">📚 Bank Soal &amp; Tugas Tambahan</h2>
             <p style="margin:0;font-size:0.92rem;color:#334155;">
               Tersedia <strong>75 soal PSAS</strong> (Akademik, Cambridge, Timur Tengah) serta <strong>6 paket latihan terpisah per materi</strong> untuk melengkapi nilai tugas siswa yang masih kurang!
             </p>
@@ -342,27 +378,27 @@
     <section id="screen-exam" class="hidden">
       <div class="exam-grid">
         <div class="card">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-bottom:12px;border-bottom:2px solid #F1F5F9;margin-bottom:16px;font-size:0.85rem;font-weight:700;color:#64748B;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-bottom:12px;border-bottom:2px solid #E0F2FE;margin-bottom:16px;font-size:0.85rem;font-weight:700;color:#0369A1;">
             <div id="q-meta"></div>
             <div id="q-type-label"></div>
           </div>
 
           <div id="q-prompt" style="font-size:1.12rem;font-weight:600;margin-bottom:16px;user-select:none;"></div>
           <div id="q-graph" style="margin-bottom:16px;"></div>
-          <div id="q-hint" class="hidden" style="background:#FEF3C7;border:2px solid #FCD34D;border-radius:14px;padding:10px 14px;font-size:0.85rem;font-weight:700;color:#78350F;margin-bottom:12px;"></div>
+          <div id="q-hint" class="hidden" style="background:#E0F2FE;border:2px solid #7DD3FC;border-radius:14px;padding:10px 14px;font-size:0.85rem;font-weight:700;color:#075985;margin-bottom:12px;"></div>
           <div id="q-options"></div>
 
-          <div style="display:flex;justify-content:space-between;gap:12px;margin-top:20px;padding-top:16px;border-top:2px solid #F1F5F9;">
+          <div style="display:flex;justify-content:space-between;gap:12px;margin-top:20px;padding-top:16px;border-top:2px solid #E0F2FE;">
             <button id="btn-prev" class="btn btn-soft" type="button">⬅️ Sebelumnya</button>
-            <button id="btn-next" class="btn btn-sky" type="button">Lanjut ➡️</button>
+            <button id="btn-next" class="btn btn-primary" type="button">Lanjut ➡️</button>
             <button id="btn-finish-inline" class="btn btn-mint hidden" type="button">✅ Kumpulkan Ujian!</button>
           </div>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:16px;">
-          <div class="card" style="background:#FFFBEB;border-color:#FDE68A;">
+          <div class="card" style="background:#F0F9FF;border-color:#BAE6FD;">
             <div id="exam-mascot"></div>
-            <div id="exam-student-info" style="font-size:0.8rem;font-weight:600;color:#475569;text-align:center;margin-top:10px;"></div>
+            <div id="exam-student-info" style="font-size:0.8rem;font-weight:600;color:#075985;text-align:center;margin-top:10px;"></div>
           </div>
           <div class="card">
             <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;color:#475569;margin-bottom:10px;">
@@ -766,8 +802,8 @@
 
       $('preset-list').innerHTML = PRESETS.filter(p => p.cat === state.presetTab).map(p => `
         <button type="button" class="preset-item ${state.presetId === p.id ? 'active' : ''}" data-pid="${p.id}">
-          <div><div style="font-weight:700;color:#0F172A;">${p.title}</div><div style="font-size:0.78rem;color:#475569;">${p.sub}</div></div>
-          <span class="mono" style="font-size:0.75rem;font-weight:700;white-space:nowrap;">${p.badge}</span>
+          <div><div style="font-weight:700;color:#0B2545;">${p.title}</div><div style="font-size:0.78rem;color:#475569;">${p.sub}</div></div>
+          <span class="mono" style="font-size:0.75rem;font-weight:700;color:#0369A1;white-space:nowrap;">${p.badge}</span>
         </button>
       `).join('');
       document.querySelectorAll('.preset-item').forEach(btn => {
@@ -895,7 +931,7 @@
       canvas.classList.remove('hidden');
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-      const colors = ['#FACC15','#38BDF8','#F472B6','#34D399','#A78BFA'];
+      const colors = ['#0284C7','#06B6D4','#38BDF8','#14B8A6','#FACC15','#FB7185'];
       const parts = Array.from({length:130}, () => ({
         x: Math.random()*canvas.width, y: Math.random()*-canvas.height,
         vx: (Math.random()-0.5)*4, vy: 2.5+Math.random()*4,
@@ -1025,7 +1061,7 @@
           </div>
           <div style="overflow-x:auto;">
             <table style="width:100%;border-collapse:collapse;font-size:13px;">
-              <thead><tr style="background:#FEF9C3;"><th style="width:40px;text-align:center;">No</th><th style="width:155px;">Kurikulum & Topik</th><th>Soal</th><th>Jawaban Siswa</th><th>Kunci Benar</th><th style="width:85px;text-align:center;">Status</th></tr></thead>
+              <thead><tr style="background:#E0F2FE;"><th style="width:40px;text-align:center;">No</th><th style="width:155px;">Kurikulum & Topik</th><th>Soal</th><th>Jawaban Siswa</th><th>Kunci Benar</th><th style="width:85px;text-align:center;">Status</th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
           </div>
@@ -1033,7 +1069,7 @@
       `;
     }
     function wrapReportDocument(title, subtitle, bodyHtml) {
-      return `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" /><title>${escapeHtml(title)}</title><style>body{font-family:'Segoe UI',system-ui,sans-serif;background:#FFFDF7;color:#1E293B;margin:0;padding:24px;}main{max-width:1060px;margin:0 auto;}th,td{border:1px solid #E2E8F0;padding:8px 10px;text-align:left;vertical-align:top;}@media print{.no-print{display:none!important;}body{background:#FFF;padding:0;}}</style></head><body><main><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;"><div><h1 style="margin:0 0 4px;font-size:24px;">${escapeHtml(title)}</h1><p style="margin:0;color:#64748B;font-size:14px;">${escapeHtml(subtitle)}</p></div><button class="no-print" onclick="window.print()" style="background:#38BDF8;color:#0F172A;border:none;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;">🖨️ Cetak / Simpan PDF</button></div>${bodyHtml}</main></body></html>`;
+      return `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" /><title>${escapeHtml(title)}</title><style>body{font-family:'Segoe UI',system-ui,sans-serif;background:#EEF6FC;color:#0B2545;margin:0;padding:24px;}main{max-width:1060px;margin:0 auto;}th,td{border:1px solid #BAE6FD;padding:8px 10px;text-align:left;vertical-align:top;}@media print{.no-print{display:none!important;}body{background:#FFF;padding:0;}}</style></head><body><main><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;"><div><h1 style="margin:0 0 4px;font-size:24px;color:#0B2545;">${escapeHtml(title)}</h1><p style="margin:0;color:#475569;font-size:14px;">${escapeHtml(subtitle)}</p></div><button class="no-print" onclick="window.print()" style="background:#0284C7;color:#FFFFFF;border:none;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;">🖨️ Cetak / Simpan PDF</button></div>${bodyHtml}</main></body></html>`;
     }
     function exportStudentHTML(rec) {
       const slug = (rec.studentName || 'siswa').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'siswa';
@@ -1114,22 +1150,22 @@
       if (passed) {
         if (!fromHistory) { Sound.victory(); launchConfetti(); }
         heroHtml = `
-          <div class="card no-print" style="background:linear-gradient(135deg,#ECFDF5,#FEF9C3,#E0F2FE);border-color:#6EE7B7;text-align:center;">
+          <div class="card no-print" style="background:linear-gradient(135deg,#0B2545 0%,#0369A1 55%,#0D9488 100%);border-color:#0284C7;text-align:center;color:#FFFFFF;">
             ${mascotSVG('party', 'Aseeeek! Kucing Mochi ikut joget dangdut!', 110)}
-            <h1 style="font-size:2rem;color:#065F46;margin:14px 0 8px;">GOKIL! Nilaimu ${score}! Otakmu memang encer bagaikan air es! 🥳🎉</h1>
-            <p style="margin:0;color:#334155;">Selamat ${escapeHtml(rec.studentName)}! Kamu sukses tembus KKM 78 dengan nilai <strong>${score}/100</strong> (${rec.earnedPoints} dari ${rec.totalQuestions} poin). Semua hasil &amp; pembahasan ada lengkap di halaman ini!</p>
+            <h1 style="font-size:2rem;color:#FFFFFF;margin:14px 0 8px;">GOKIL! Nilaimu ${score}! Otakmu memang encer bagaikan air es! 🥳🎉</h1>
+            <p style="margin:0;color:#E0F2FE;">Selamat ${escapeHtml(rec.studentName)}! Kamu sukses tembus KKM 78 dengan nilai <strong>${score}/100</strong> (${rec.earnedPoints} dari ${rec.totalQuestions} poin). Semua hasil &amp; pembahasan ada lengkap di halaman ini!</p>
           </div>
           <div class="certificate">
             <div class="certificate-inner">
               <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.12em;color:#0369A1;">SERTIFIKAT KELULUSAN RESMI ANTI-NYONTEK</div>
-              <h2 style="font-size:1.75rem;margin:6px 0 14px;">Sertifikat Juara Matematika Kelas X</h2>
-              <div style="font-size:0.9rem;color:#64748B;">Diberikan dengan penuh hormat kepada:</div>
-              <div class="font-display" style="font-size:2.1rem;font-weight:700;color:#DB2777;margin:6px 0 12px;">${escapeHtml(rec.studentName)}</div>
+              <h2 style="font-size:1.75rem;margin:6px 0 14px;color:#0B2545;">Sertifikat Juara Matematika Kelas X</h2>
+              <div style="font-size:0.9rem;color:#475569;">Diberikan dengan penuh hormat kepada:</div>
+              <div class="font-display" style="font-size:2.1rem;font-weight:700;color:#0284C7;margin:6px 0 12px;">${escapeHtml(rec.studentName)}</div>
               <p style="max-width:500px;margin:0 auto 18px;color:#334155;">Telah menaklukkan <strong>${escapeHtml(rec.presetTitle)}</strong> dengan skor akhir <strong>${score}/100</strong> pada tanggal <strong>${escapeHtml(rec.dateFormatted || today)}</strong>.</p>
-              <div style="display:flex;justify-content:center;gap:28px;flex-wrap:wrap;border-top:1px solid #E2E8F0;padding-top:14px;">
-                <div><small style="color:#64748B;">Skor Akhir</small><div class="mono" style="font-size:1.4rem;font-weight:700;color:#047857;">${score} / 100</div></div>
-                <div><small style="color:#64748B;">Tanggal Ujian</small><div style="font-weight:700;">${escapeHtml(rec.dateFormatted || today)}</div></div>
-                <div><small style="color:#64748B;">Pengesahan</small><div style="font-weight:700;">Kucing Mochi 🐾</div></div>
+              <div style="display:flex;justify-content:center;gap:28px;flex-wrap:wrap;border-top:1px solid #BAE6FD;padding-top:14px;">
+                <div><small style="color:#475569;">Skor Akhir</small><div class="mono" style="font-size:1.4rem;font-weight:700;color:#0D9488;">${score} / 100</div></div>
+                <div><small style="color:#475569;">Tanggal Ujian</small><div style="font-weight:700;color:#0B2545;">${escapeHtml(rec.dateFormatted || today)}</div></div>
+                <div><small style="color:#475569;">Pengesahan</small><div style="font-weight:700;color:#0B2545;">Kucing Mochi 🐾</div></div>
               </div>
             </div>
           </div>
@@ -1140,10 +1176,10 @@
           ? 'DISKUALIFIKASI KARENA KEBANYAKAN JALAN-JALAN! 🚓'
           : `Waduh, nilaimu ${score}. Kurang dikit lagi padahal KKM-nya 78! Yuk jangan nyerah, coba lagi sampai tembus! 😂`;
         heroHtml = `
-          <div class="card" style="background:linear-gradient(135deg,#FFF1F2,#FEF9C3,#E0F2FE);border-color:#FECDD3;text-align:center;padding:34px 24px;">
+          <div class="card" style="background:linear-gradient(135deg,#FFF1F2 0%,#F0F9FF 52%,#E0F2FE 100%);border-color:#FDA4AF;text-align:center;padding:34px 24px;">
             ${mascotSVG('crying', 'Huaaa jangan sedih, Mochi temenin ngulang ya! 😿', 110)}
             <div class="mono" style="margin-top:14px;font-weight:700;color:#E11D48;">SKOR KAMU: ${score} / 100 · TARGET KKM: 78 · STATUS: ${escapeHtml(rec.status)}</div>
-            <h1 style="font-size:1.85rem;margin:10px 0;">${headingText}</h1>
+            <h1 style="font-size:1.85rem;margin:10px 0;color:#0B2545;">${headingText}</h1>
             <p style="max-width:560px;margin:0 auto 20px;color:#475569;">Cek rincian jawaban &amp; kunci benarmu langsung di bawah halaman ini, lalu klik ulang supaya soal &amp; opsi A-E diacak baru!</p>
             ${!fromHistory ? `<div class="no-print"><button id="btn-retry-shuffle" class="btn btn-primary" style="font-size:1.05rem;padding:14px 24px;">🔄 Kerjakan Ulang (Demi Harga Diri!)</button></div>` : ''}
           </div>

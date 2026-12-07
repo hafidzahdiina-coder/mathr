@@ -12,7 +12,7 @@ interface Particle {
   vr: number;
 }
 
-const COLORS = ['#FACC15', '#38BDF8', '#F472B6', '#34D399', '#A78BFA', '#FB7185'];
+const COLORS = ['#0284C7', '#06B6D4', '#38BDF8', '#14B8A6', '#FACC15', '#FB7185'];
 
 export const ConfettiCanvas: React.FC<{ active: boolean }> = ({ active }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);

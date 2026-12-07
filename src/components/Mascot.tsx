@@ -21,10 +21,10 @@ export const Mascot: React.FC<{
     mood === 'panic'
       ? 'bg-rose-100 border-rose-300'
       : mood === 'crying'
-      ? 'bg-sky-100 border-sky-300'
+      ? 'bg-cyan-100 border-cyan-300'
       : mood === 'party'
-      ? 'bg-emerald-100 border-emerald-300'
-      : 'bg-amber-100 border-amber-300';
+      ? 'bg-teal-100 border-teal-300'
+      : 'bg-sky-100 border-sky-300';
 
   return (
     <div className="flex flex-col items-center gap-2 select-none">
@@ -140,7 +140,7 @@ export const Mascot: React.FC<{
         </svg>
       </div>
       {caption && (
-        <div className="bg-white border-2 border-slate-200 rounded-2xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 text-center max-w-xs shadow-xs">
+        <div className="bg-white/95 border-2 border-sky-200 rounded-2xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[#0B2545] text-center max-w-xs shadow-sm">
           {caption}
         </div>
       )}

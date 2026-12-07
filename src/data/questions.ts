@@ -66,8 +66,8 @@ export const EXAM_PRESETS: ExamPreset[] = [
     title: 'Paket Komplit 15 Soal Pilihan',
     subtitle: 'Gabungan terbaik Kelas 10 Akademik, Cambridge & Timur Tengah (PG & PG Kompleks)',
     badgeText: '15 Soal · 30 Menit',
-    accentBg: 'bg-amber-100',
-    accentBorder: 'border-amber-300',
+    accentBg: 'bg-sky-100/90',
+    accentBorder: 'border-sky-400',
     durationMinutes: 30,
   },
   {
@@ -76,8 +76,8 @@ export const EXAM_PRESETS: ExamPreset[] = [
     title: 'Kelas 10 Akademik (15 Soal)',
     subtitle: '9 Pilihan Ganda + 6 Pilihan Ganda Kompleks dari PSAS X Akademik',
     badgeText: '15 Soal · 30 Menit',
-    accentBg: 'bg-sky-100',
-    accentBorder: 'border-sky-300',
+    accentBg: 'bg-blue-100/80',
+    accentBorder: 'border-blue-400',
     durationMinutes: 30,
   },
   {
@@ -86,8 +86,8 @@ export const EXAM_PRESETS: ExamPreset[] = [
     title: 'Kelas 10 Cambridge (15 Soal)',
     subtitle: '9 Pilihan Ganda + 6 Pilihan Ganda Kompleks dari PSAS X Cambridge',
     badgeText: '15 Soal · 30 Menit',
-    accentBg: 'bg-pink-100',
-    accentBorder: 'border-pink-300',
+    accentBg: 'bg-cyan-100/80',
+    accentBorder: 'border-cyan-400',
     durationMinutes: 30,
   },
   {
@@ -96,8 +96,8 @@ export const EXAM_PRESETS: ExamPreset[] = [
     title: 'Kelas 10 Timur Tengah (15 Soal)',
     subtitle: '8 Pilihan Ganda + 7 Pilihan Ganda Kompleks dari PSAS X Tahfizh-Middle East',
     badgeText: '15 Soal · 30 Menit',
-    accentBg: 'bg-emerald-100',
-    accentBorder: 'border-emerald-300',
+    accentBg: 'bg-teal-100/80',
+    accentBorder: 'border-teal-400',
     durationMinutes: 30,
   },
   {
@@ -106,8 +106,8 @@ export const EXAM_PRESETS: ExamPreset[] = [
     title: 'Mode Maraton Semua Soal PDF',
     subtitle: 'Seluruh 75 soal (PG, PG Kompleks & Benar/Salah) dari ketiga dokumen PDF',
     badgeText: '75 Soal · 90 Menit',
-    accentBg: 'bg-violet-100',
-    accentBorder: 'border-violet-300',
+    accentBg: 'bg-indigo-100/80',
+    accentBorder: 'border-indigo-400',
     durationMinutes: 90,
   },
   // ---- LATIHAN SOAL TAMBAHAN PER MATERI (PELENGKAP NILAI TUGAS) ----
@@ -117,8 +117,8 @@ export const EXAM_PRESETS: ExamPreset[] = [
     title: 'Tugas Tambahan 1: Eksponen & Pangkat',
     subtitle: 'Sifat pangkat bulat/pecahan/negatif & persamaan eksponen (5 PG, 3 PGK, 2 B/S)',
     badgeText: '10 Soal · 20 Menit',
-    accentBg: 'bg-amber-100',
-    accentBorder: 'border-amber-300',
+    accentBg: 'bg-sky-100/90',
+    accentBorder: 'border-sky-400',
     durationMinutes: 20,
   },
   {
@@ -127,8 +127,8 @@ export const EXAM_PRESETS: ExamPreset[] = [
     title: 'Tugas Tambahan 2: Bentuk Akar & Rasionalisasi',
     subtitle: 'Operasi aljabar akar, penyederhanaan & merasionalkan penyebut (5 PG, 3 PGK, 2 B/S)',
     badgeText: '10 Soal · 20 Menit',
-    accentBg: 'bg-sky-100',
-    accentBorder: 'border-sky-300',
+    accentBg: 'bg-cyan-100/80',
+    accentBorder: 'border-cyan-400',
     durationMinutes: 20,
   },
   {
@@ -137,8 +137,8 @@ export const EXAM_PRESETS: ExamPreset[] = [
     title: 'Tugas Tambahan 3: Logaritma & Sifatnya',
     subtitle: 'Operasi logaritma, perubahan basis & persamaan logaritma (4 PG, 3 PGK, 3 B/S)',
     badgeText: '10 Soal · 20 Menit',
-    accentBg: 'bg-pink-100',
-    accentBorder: 'border-pink-300',
+    accentBg: 'bg-blue-100/80',
+    accentBorder: 'border-blue-400',
     durationMinutes: 20,
   },
   {
@@ -147,8 +147,8 @@ export const EXAM_PRESETS: ExamPreset[] = [
     title: 'Tugas Tambahan 4: Notasi Ilmiah (Bentuk Baku)',
     subtitle: 'Penulisan bentuk baku, konversi desimal & soal cerita sains (5 PG, 3 PGK, 2 B/S)',
     badgeText: '10 Soal · 20 Menit',
-    accentBg: 'bg-emerald-100',
-    accentBorder: 'border-emerald-300',
+    accentBg: 'bg-teal-100/80',
+    accentBorder: 'border-teal-400',
     durationMinutes: 20,
   },
   {
@@ -157,18 +157,18 @@ export const EXAM_PRESETS: ExamPreset[] = [
     title: 'Tugas Tambahan 5: Pertidaksamaan & Garis Bilangan',
     subtitle: 'Interval pertidaksamaan majemuk, garis bilangan & himpunan bulat (3 PG, 4 PGK, 3 B/S)',
     badgeText: '10 Soal · 20 Menit',
-    accentBg: 'bg-violet-100',
-    accentBorder: 'border-violet-300',
+    accentBg: 'bg-indigo-100/80',
+    accentBorder: 'border-indigo-400',
     durationMinutes: 20,
   },
   {
     id: 'materi_spldv_sptldv',
     category: 'latihan_materi',
     title: 'Tugas Tambahan 6: Persamaan Garis, SPLDV & SPtLDV',
-    subtitle: 'Grafik garis, daerah penyelesaian pertidaksamaan & program linear (5 PG, 2 PGK, 3 B/S)',
+    subtitle: 'Grafik persamaan garis, SPLDV & daerah penyelesaian SPtLDV (5 PG, 2 PGK, 3 B/S)',
     badgeText: '10 Soal · 20 Menit',
-    accentBg: 'bg-orange-100',
-    accentBorder: 'border-orange-300',
+    accentBg: 'bg-sky-100/90',
+    accentBorder: 'border-sky-400',
     durationMinutes: 20,
   },
 ];
@@ -1651,6 +1651,34 @@ export const EXTRA_TOPIC_QUESTIONS: QuestionItem[] = [
     ],
     correctOptionIds: ['A', 'C', 'E'],
   },
+  {
+    uid: 'lat-lin-4',
+    track: 'akademik',
+    pdfNumber: 14,
+    type: 'benar_salah',
+    selectCount: 1,
+    topic: 'Persamaan Garis (B/S Tugas Tambahan)',
+    prompt: 'Garis lurus dengan persamaan 3x - 2y = 12 memotong sumbu X di titik (4, 0) dan memotong sumbu Y di titik (0, -6).',
+    options: [
+      { id: 'A', text: 'Benar' },
+      { id: 'B', text: 'Salah' },
+    ],
+    correctOptionIds: ['A'],
+  },
+  {
+    uid: 'lat-lin-5',
+    track: 'akademik',
+    pdfNumber: 15,
+    type: 'benar_salah',
+    selectCount: 1,
+    topic: 'SPLDV (B/S Tugas Tambahan)',
+    prompt: 'Diketahui sistem persamaan linear x + y = 10 dan 2x - y = 5. Nilai yang memenuhi sistem persamaan tersebut adalah x = 5 dan y = 4.',
+    options: [
+      { id: 'A', text: 'Benar' },
+      { id: 'B', text: 'Salah' },
+    ],
+    correctOptionIds: ['B'],
+  },
 ];
 
 const ALL_QUESTION_MAP = new Map<string, QuestionItem>(
@@ -1669,7 +1697,7 @@ const MATERI_UIDS: Record<
   materi_logaritma: ['ak-3', 'cam-8', 'lat-log-1', 'lat-log-2', 'ak-12', 'ak-13', 'cam-13', 'ak-18', 'ak-22', 'cam-20'],
   materi_notasi_ilmiah: ['ak-4', 'cam-7', 'ak-5', 'lat-ni-1', 'lat-ni-2', 'ak-14', 'cam-14', 'lat-ni-3', 'ak-21', 'lat-ni-4'],
   materi_pertidaksamaan: ['cam-9', 'me-9', 'lat-pt-1', 'ak-17', 'cam-16', 'cam-17', 'me-16', 'cam-25', 'me-24', 'me-25'],
-  materi_spldv_sptldv: ['ak-7', 'ak-8', 'ak-9', 'lat-lin-1', 'lat-lin-2', 'ak-16', 'lat-lin-3', 'ak-24', 'ak-25', 'cam-23'],
+  materi_spldv_sptldv: ['ak-7', 'ak-8', 'ak-9', 'lat-lin-1', 'lat-lin-2', 'ak-16', 'lat-lin-3', 'lat-lin-4', 'lat-lin-5', 'cam-23'],
 };
 
 export function getQuestionsForPreset(presetId: ExamPresetId): QuestionItem[] {

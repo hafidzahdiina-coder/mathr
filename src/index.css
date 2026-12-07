@@ -9,8 +9,11 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #FFFDF7;
-    color: #1E293B;
+    background-color: #EEF6FC;
+    background-image:
+      radial-gradient(at 15% 5%, rgba(14, 165, 233, 0.12) 0px, transparent 48%),
+      radial-gradient(at 88% 12%, rgba(6, 182, 212, 0.10) 0px, transparent 45%);
+    color: #0B2545;
     margin: 0;
     padding: 0;
     -webkit-font-smoothing: antialiased;
@@ -20,6 +23,13 @@
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
     text-wrap: balance;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 3px solid #0284C7;
+    outline-offset: 2px;
   }
 
   .font-mono-num {
